@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stork Radar</title>
+<meta name="claude:search" content="Stork Radar is a pregnancy countdown styled like a holiday flight tracker. Add a due date and a stork flies across a night-sky world map toward home, with a live arrival countdown and flight stamps. A This week tab shows how big the baby is as a food, an animal or a sweet treat, with weekly development notes. Also known as a due date tracker or baby size by week app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070B1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stork Radar">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="description" content="Track a pregnancy like a flight: a stork on a live map, a countdown to landing, and the baby's size this week as a food, an animal or a sweet treat.">
+<style id="app-css">
+/* Stork Radar: a playful produce-stand brand. Lilac paper, pumpkin orange, leaf green, rounded type. Home is a stack of tiles, nudges, then the week ruler. */
+:root{
+  --bg:#070B1F; --card:rgba(22,28,66,.82); --ink:#F2F4FF; --muted:#A9B0D6; --line:rgba(160,175,255,.2);
+  --accent:#FF8A4C; --accent-ink:#1A0E2E; --accent-text:#FFB07F; --tint:rgba(120,140,255,.16); --leaf:#6FE3B0;
+  --t1:#F2B25C; --t2:#6FE3B0; --t3:#B79CFF; --warn:#FF9C8A; --gold:#FFD76A; color-scheme:dark;
+  --display:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Figtree","Avenir Next","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#070B1F radial-gradient(1200px 600px at 80% -10%,rgba(80,110,255,.28),transparent 60%) fixed;min-height:100vh;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+#app{max-width:1120px;margin:0 auto;padding:28px 16px 56px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(34px,6vw,48px);font-weight:600;letter-spacing:-.01em;line-height:1}
+h2{font-size:20px;font-weight:700}
+h3{font-size:24px;font-weight:700}
+p{margin:0}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.head .sum{color:var(--muted);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.row.split{justify-content:space-between}
+.chip{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--ink)}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#0B1030;background:var(--muted)}
+.pill.t1{background:var(--t1)}.pill.t2{background:var(--t2)}.pill.t3{background:var(--t3)}
+.week{font-family:var(--display);font-size:34px;font-weight:600;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
+.week small{font-family:var(--body);font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.size{display:flex;gap:14px;align-items:center}
+.fruit{flex:none;width:76px;height:76px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-size:42px;line-height:1}
+.size b{display:block;font-weight:600}
+.size span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:14fr 14fr 12fr;gap:3px;height:10px;position:relative}
+.bar i{background:var(--tint);border-radius:5px;overflow:hidden;display:block}
+.bar i u{display:block;height:100%;text-decoration:none}
+.bar i:nth-child(1) u{background:var(--t1)}.bar i:nth-child(2) u{background:var(--t2)}.bar i:nth-child(3) u{background:var(--t3)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fact{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.fact small{display:block;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.fact b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note small{display:block;color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.note.cue{border-left:3px solid var(--accent);padding-left:12px}
+.late{color:var(--warn);font-weight:600}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;font-weight:600}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--warn)}
+button.small{padding:4px 10px;font-size:14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;color:var(--muted);font-weight:400}
+.aisle{display:flex;flex-direction:column;gap:10px;min-width:0}
+.scroller{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ruler{display:flex;min-width:max-content;padding:10px 6px}
+.cell{width:54px;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.cell em{font-style:normal;font-size:24px;line-height:1}
+.cell.on{background:var(--tint);color:var(--ink)}
+.cell .who{font-weight:600;color:var(--accent-text);font-size:11px;max-width:52px;overflow-wrap:anywhere;text-align:center;line-height:1.15}
+.cell.b1{border-top:3px solid var(--t1)}.cell.b2{border-top:3px solid var(--t2)}.cell.b3{border-top:3px solid var(--t3)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+a.tile{text-decoration:none;color:inherit;gap:12px;transition:border-color .15s}
+a.tile:hover{border-color:var(--ink)}
+.tile .week{font-size:28px}
+.tile .fruit{width:60px;height:60px;font-size:34px}
+.tile .open{color:var(--accent-text);font-weight:600;font-size:14px}
+.up{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 18px;list-style:none;margin:0}
+.up li{display:grid;grid-template-columns:92px 30px 1fr;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.up li:first-child{border-top:0}
+.up time{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.up em{font-style:normal;font-size:22px;line-height:1}
+.up b{font-weight:600}
+.up .flag{color:var(--accent-text);font-weight:600}
+.sec{display:flex;flex-direction:column;gap:10px;min-width:0}
+.detail{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.back{align-self:flex-start;color:var(--accent-text);font-weight:600;text-decoration:none;padding:6px 0}
+.back:hover{text-decoration:underline}
+.detail .week{font-size:44px}
+.detail .fruit{width:96px;height:96px;font-size:54px}
+.detail .note p{max-width:62ch}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{flex:none;width:64px;height:64px;display:block;filter:drop-shadow(0 4px 0 var(--line))}
+.logo svg{width:100%;height:100%;display:block}
+.tag{color:var(--muted);font-weight:500}
+.sum{color:var(--ink);font-weight:500;max-width:60ch}
+.nudges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.nudge{background:var(--tint);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.nudge small{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.nudge blockquote{margin:0;padding:10px 14px;background:var(--card);border-radius:14px 14px 14px 4px;font-size:15px;user-select:all;-webkit-user-select:all}
+.nudge button{background:var(--card)}
+.nudge.done{opacity:.6}
+.check{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.check input{width:auto}
+.status{font-size:13px;color:var(--muted);min-height:1.5em}
+.foot{font-size:13px;color:var(--muted);max-width:75ch}
+@media (max-width:400px){.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.bar i u{transition:width .4s}}
+
+.modes{display:inline-flex;padding:3px;border-radius:999px;background:var(--tint);border:1px solid var(--line);gap:2px}
+.modes button{border:0;background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;box-shadow:none}
+.modes button.on{background:var(--accent);color:var(--accent-ink)}
+.also{color:var(--muted);font-size:14px;margin-top:-8px}
+.cell{width:72px}
+.cell .nm{font-size:10.5px;line-height:1.15;text-align:center;max-width:68px;overflow-wrap:anywhere;color:var(--muted)}
+.cell.on .nm{color:var(--ink)}
+.cell .who{max-width:68px}
+
+.radar{background:transparent;padding:0!important;color:#F3EEFF;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0;}
+.radar h2{color:#F3EEFF;display:flex;align-items:center;gap:10px}
+.radar .dim{color:#ABA3C7}.radar .small{font-size:13px}
+.livedot{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.08em;color:#6FD3A4;display:inline-flex;align-items:center;gap:5px}
+.livedot::before{content:"";width:8px;height:8px;border-radius:50%;background:#6FD3A4;animation:blip 1.6s infinite}
+@keyframes blip{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.livedot::before{animation:none}}
+.rank{font-size:14px;color:#ABA3C7}.rank b{color:#FFAB7A}
+.counter{display:flex;flex-direction:column}
+.counter b{font-family:var(--display);font-size:clamp(34px,8vw,56px);line-height:1;font-variant-numeric:tabular-nums;color:#6FD3A4}
+.counter span{color:#ABA3C7;font-size:14px}
+.lanes{display:flex;flex-direction:column;gap:10px}
+a.lane{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:inherit;text-decoration:none}
+a.lane:hover{border-color:#6FD3A4}
+.lane .st{font-size:13px;font-weight:600;color:#6FD3A4}
+.track{position:relative;height:36px;margin:0 30px 0 22px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed rgba(255,255,255,.28)}
+.track i{position:absolute;top:calc(50% - 6px);width:2px;height:12px;background:rgba(255,255,255,.45)}
+.track .bird{position:absolute;top:50%;width:44px;transform:translate(-80%,-55%);line-height:0}
+.track .home{position:absolute;right:-30px;top:50%;transform:translateY(-55%);font-size:20px}
+.lane .stats{font-size:13px;color:#ABA3C7;font-variant-numeric:tabular-nums}.lane .stats b{color:#F3EEFF}
+.stamps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.stamp{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px dashed var(--line);color:var(--muted)}
+.stamp.on{border-style:solid;border-color:var(--leaf);color:var(--leaf);background:var(--card)}
+
+.map{border-radius:16px;overflow:hidden;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);line-height:0}
+.map svg{width:100%;height:auto;display:block}
+.map text{font-family:var(--body)}
+.map a{cursor:pointer}
+.mapwrap{display:flex;flex-direction:column;gap:8px}
+
+/* night sky */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.8;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent 60%),radial-gradient(1px 1px at 28% 62%,#cfd8ff,transparent 60%),radial-gradient(1.5px 1.5px at 44% 9%,#fff,transparent 60%),radial-gradient(1px 1px at 58% 41%,#fff,transparent 60%),radial-gradient(2px 2px at 71% 77%,#FFD76A,transparent 60%),radial-gradient(1px 1px at 83% 23%,#fff,transparent 60%),radial-gradient(1.5px 1.5px at 93% 55%,#cfd8ff,transparent 60%),radial-gradient(1px 1px at 6% 84%,#fff,transparent 60%),radial-gradient(1px 1px at 37% 90%,#fff,transparent 60%),radial-gradient(1px 1px at 65% 12%,#fff,transparent 60%);background-size:900px 700px}
+#app{position:relative;z-index:1;gap:22px;padding-top:16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.top .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.top .logo{width:52px;height:52px;flex:none;display:block}.top .logo svg{width:100%;height:100%;display:block}
+.top h1{font-size:clamp(26px,5vw,36px);font-weight:700;letter-spacing:.01em}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.tabs a{padding:8px 16px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a.on{background:var(--ink);color:#0B1030}
+@media (max-width:640px){.tabs{order:3;width:100%}.tabs a{flex:1;text-align:center;padding:8px 6px}}
+.stats3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat small,.seclabel{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.stat b{font-family:var(--display);font-size:clamp(28px,5vw,40px);line-height:1.05;font-variant-numeric:tabular-nums;color:var(--gold);overflow-wrap:anywhere}
+.stat b.mint{color:var(--leaf)}
+.stat span{font-size:14px;color:var(--muted)}
+.map{box-shadow:0 0 0 1px rgba(111,227,176,.25),0 20px 50px rgba(0,0,0,.45)}
+.board{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--gold);background:rgba(255,215,106,.12);padding:2px 8px;border-radius:6px}
+.radar.slim{gap:0}
+.weekhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 20px}
+.modes{padding:4px;background:rgba(255,255,255,.07)}
+.modes button{padding:9px 16px;font-size:15px}
+.modes button.on{background:var(--accent);color:var(--accent-ink)}
+a.wk{text-decoration:none;color:inherit;gap:8px;align-items:flex-start}
+a.wk:hover,a.tile:hover{border-color:var(--leaf)}
+.wk .big{font-size:72px;line-height:1;width:112px;height:112px;border-radius:28px;display:grid;place-items:center;background:var(--tint)}
+.wk .as{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15}
+.wk .clip{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wk .open,.tile .open{color:var(--accent-text);font-weight:700;font-size:14px}
+.meas{font-size:14px;font-variant-numeric:tabular-nums}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button.tri{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:18px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);color:var(--muted);min-width:0;text-align:center}
+.tri small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.tri em{font-style:normal;font-size:40px;line-height:1.1;filter:grayscale(.6);opacity:.75}
+.tri b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.tri.on{border-color:var(--accent);background:rgba(255,138,76,.14);color:var(--ink)}
+.tri.on em{font-size:56px;filter:none;opacity:1}
+.tri.on b{font-family:var(--display);font-size:17px}
+.profile{display:flex;flex-direction:column;gap:16px}
+.pname{font-size:30px}
+.welcome{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:4vh auto 0;text-align:center;align-items:center}
+.welcome h2{font-size:clamp(28px,6vw,40px)}
+.welcome form{text-align:left;width:100%}
+.herobird{width:150px;line-height:0;animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){.herobird{animation:none}}
+.backup{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px dashed var(--line);border-radius:16px}
+.backup input{max-width:240px}
+input,select,textarea{background:rgba(5,8,26,.6)}
+.scroller{background:var(--card)}
+
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+a.grow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;min-width:0}
+a.grow:hover{border-color:var(--leaf)}
+.gwho{flex:0 0 64px;display:flex;flex-direction:column;min-width:0}
+.gwho b{font-family:var(--display);font-size:16px;overflow-wrap:anywhere}
+.gwho span{font-size:12px;color:var(--muted)}
+.gset{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-width:0}
+.gi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;text-align:center;min-width:0}
+.gi em{font-style:normal;font-size:28px;line-height:1.1}
+.gi span{font-size:11.5px;line-height:1.2;color:var(--muted);overflow-wrap:anywhere}
+.gi.on{background:rgba(255,138,76,.14)}
+.gi.on span{color:var(--ink);font-weight:600}
+
+a.grow{flex-wrap:wrap}
+.glance.full{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.glance.full a.grow{padding:14px 16px;gap:10px 12px;align-items:center}
+.glance.full .gwho b{font-size:19px}
+.glance.full .gi em{font-size:36px}
+.glance.full .gi span{font-size:12.5px}
+.gnote{flex:1 0 100%;margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.gmeas{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.glance.full .gwho{flex-basis:92px}
+.gwho span{white-space:nowrap}
+
+/* readability pass */
+:root{--display:"Figtree","Avenir Next","Segoe UI",system-ui,sans-serif;--muted:#C6CCEC}
+body{font-size:17px;line-height:1.55}
+h1{font-family:"Fredoka","Arial Rounded MT Bold",sans-serif}
+h2,h3,.week,.wk .as,.gwho b,.tri.on b{font-weight:700;letter-spacing:-.01em}
+h2{font-size:24px}
+.stat b{font-weight:800;letter-spacing:-.015em;font-size:clamp(28px,4.6vw,38px)}
+.stat small,.seclabel,.fact small,.note small,.nudge small,.tri small{font-size:13px;letter-spacing:.05em}
+.stat span{font-size:15px;color:var(--ink);opacity:.86}
+.hint,.status,.foot,.up time,.lane .st,.stamp,.chip,.pill,.radar .small,.gwho span{font-size:14px}
+.lane .stats{font-size:14.5px;color:var(--muted)}
+.radar .dim{color:var(--muted)}
+.gi span,.glance.full .gi span{font-size:13.5px}
+.gnote,.meas,.wk .clip{font-size:15px}
+.cell{font-size:13px}.cell .nm{font-size:12px}.cell .who{font-size:12.5px}
+.livedot{font-size:12px}
+.tabs a{font-size:16px}
+
+/* phone first */
+.tabs a i{font-style:normal;margin-right:6px}
+input,select,textarea{font-size:16px}
+button,.tabs a,select,input{min-height:44px}
+button.small{min-height:40px;padding:8px 14px}
+@media (max-width:640px){
+  #app{padding:10px 14px calc(96px + env(safe-area-inset-bottom));gap:16px}
+  .top{flex-wrap:nowrap;gap:10px}
+  .top .logo{width:42px;height:42px}
+  .top h1{font-size:24px}
+  .add{width:44px;height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1;flex:none;display:grid;place-items:center}
+  .add .lbl{display:none}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;width:auto;order:0;border-radius:0;border-width:1px 0 0;background:rgba(9,13,36,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px}
+  .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:14px;font-size:12.5px;min-height:50px;justify-content:center}
+  .tabs a i{margin:0;font-size:20px;line-height:1.1}
+  .tabs a.on{background:rgba(255,255,255,.1);color:var(--ink)}
+  .stats3{grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 16px}
+  .stat{background:none;border:0;border-radius:0;padding:11px 0;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px}
+  .stat+.stat{border-top:1px solid var(--line)}
+  .stat small{grid-column:1;font-size:12px}
+  .stat b{grid-column:2;grid-row:1;font-size:22px;text-align:right;white-space:nowrap}
+  .stat span{grid-column:1/-1;font-size:14.5px}
+  .card{padding:16px;border-radius:20px}
+  .weekhead{gap:10px}
+  .weekhead .modes{width:100%}
+  .modes button{flex:1;padding:8px 6px;font-size:14.5px}
+  h2{font-size:22px}
+  .pname{font-size:26px}
+  .trio{gap:8px}
+  .lane .stats{gap:2px 14px}
+  .back{display:inline-flex;align-items:center;min-height:44px}
+  .backup input{max-width:none;flex:1;min-width:0}
+}
+.status:empty{display:none}
+@media (max-width:640px){.modes button{white-space:nowrap;font-size:14px;padding:8px 2px}.weekhead p{font-size:15.5px}}
+
+/* bright theme: light page, the map and flight lanes stay as dark radar screens */
+html[data-theme=light]{--bg:#F5F2FC;--card:#FFFFFF;--ink:#1B1440;--muted:#57527A;--line:rgba(27,20,64,.16);--accent:#FF8A4C;--accent-ink:#1A0E2E;--accent-text:#B8480C;--tint:rgba(98,78,210,.12);--leaf:#147A52;--t1:#E9A23B;--t2:#3CC48C;--t3:#9B7BF0;--warn:#B3261E;--gold:#A35A00;color-scheme:light}
+html[data-theme=light] body{background:#F5F2FC linear-gradient(180deg,#E7E0FB 0,#F5F2FC 340px) no-repeat}
+html[data-theme=light] body::before{display:none}
+html[data-theme=light] .card,html[data-theme=light] .stat,html[data-theme=light] a.grow,html[data-theme=light] .scroller{box-shadow:0 6px 20px rgba(60,40,140,.08);backdrop-filter:none}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#fff}
+html[data-theme=light] .radar,html[data-theme=light] .radar h2{color:var(--ink)}
+html[data-theme=light] .rank{color:var(--muted)}html[data-theme=light] .rank b{color:var(--accent-text)}
+html[data-theme=light] .livedot{color:var(--leaf)}html[data-theme=light] .livedot::before{background:var(--leaf)}
+html[data-theme=light] .map{background:#0B1030;border-color:#0B1030}
+html[data-theme=light] a.lane{background:#171C48;border-color:#171C48;color:#F3EEFF}
+html[data-theme=light] .lane .stats{color:#C6CCEC}
+html[data-theme=light] .tabs{background:rgba(27,20,64,.06)}
+html[data-theme=light] .tabs a.on{background:var(--ink);color:#fff}
+html[data-theme=light] .modes{background:rgba(27,20,64,.06)}
+html[data-theme=light] .code{color:#7A4A00;background:rgba(255,190,60,.25)}
+html[data-theme=light] a.lane .code{color:#FFD76A;background:rgba(255,215,106,.12)}
+html[data-theme=light] .gi.on,html[data-theme=light] .tri.on{background:rgba(255,138,76,.2)}
+html[data-theme=light] button.tri{background:rgba(27,20,64,.03)}
+html[data-theme=light] .herobird{filter:drop-shadow(0 6px 10px rgba(27,20,64,.35))}
+html[data-theme=light] .today{background:linear-gradient(135deg,rgba(255,138,76,.22),rgba(155,123,240,.16))}
+html[data-theme=light] .pill{color:#1B1440}
+html[data-theme=light] .stat span{opacity:1;color:var(--muted)}
+@media (max-width:640px){html[data-theme=light] .tabs{background:rgba(255,255,255,.96);border-color:var(--line)}html[data-theme=light] .tabs a.on{background:rgba(27,20,64,.09);color:var(--ink)}}
+
+/* today line, key dates, arrival, share, settings */
+.today{background:linear-gradient(135deg,rgba(255,138,76,.2),rgba(183,156,255,.14));border:1px solid rgba(255,138,76,.4);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.today small{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
+.today p{margin:0;font-size:17px;font-weight:600;line-height:1.4}
+.today p.nx{font-size:15px;font-weight:400;color:var(--muted)}
+.kd{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.share{display:flex;flex-direction:column;gap:8px}
+.shareout{min-height:90px}
+.arrive{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:16px}
+.landed{position:relative;overflow:hidden}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:6px 0}
+.hero .big{font-size:76px;line-height:1}
+.hero h3{font-size:28px}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;top:-12px;width:8px;height:14px;border-radius:2px;opacity:.9;animation:fall 3.2s linear infinite}
+@keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+.acts{display:flex;align-items:center;gap:8px;flex:none}
+.gear{width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center}
+.gear.on{border-color:var(--accent);color:var(--accent-text)}
+.prefs{gap:18px}
+.pref{display:flex;flex-direction:column;gap:8px}
+.pref .modes{width:100%}.pref .modes button{flex:1}
+@media (max-width:640px){.top{justify-content:space-between}.pref .modes button{white-space:normal;line-height:1.2}}
+@media (max-width:640px){html[data-theme=light] .stat{background:none;box-shadow:none}html[data-theme=light] .stats3{box-shadow:0 6px 20px rgba(60,40,140,.08)}}
+</style></head><body><div id="app"></div><script type="application/json" id="app-state">{"rev":0,"people":[],"shared":true}</script><script id="app-js">
+(function(){
+"use strict";
+var HEAD='<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>Stork Radar</title>\n<meta name="claude:search" content="Stork Radar is a pregnancy countdown styled like a holiday flight tracker. Add a due date and a stork flies across a night-sky world map toward home, with a live arrival countdown and flight stamps. A This week tab shows how big the baby is as a food, an animal or a sweet treat, with weekly development notes. Also known as a due date tracker or baby size by week app.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">\n';
+var LS="baby-countdown-state";
+
+// week, baby's development, how she may be feeling
+var N=[
+[3, "Fertilization has just happened. A fast-dividing ball of cells called a blastocyst is traveling down the fallopian tube toward the uterus, where it will settle in over the next few days.", "She almost certainly does not know yet. Implantation can bring light spotting or mild cramps, and a test would not turn positive for another week or so."],
+[4, "The fertilized egg has implanted in the lining of the uterus and split into two parts: one becomes the embryo, the other the placenta. The amniotic sac and its fluid are forming around it.", "A missed period and a positive test. Many women feel nothing yet. Some notice tender breasts or tiredness."],
+[5, "The neural tube, which becomes the brain and spinal cord, is forming, and a tiny tube-shaped heart begins to beat. The groundwork for all the major organs is being laid down.", "Fatigue, sore breasts and the first waves of nausea often start around now."],
+[6, "The nose, mouth and ears are beginning to take shape, and small buds mark where the arms and legs will grow. Cardiac activity can often be seen on an early ultrasound.", "Morning sickness can hit at any time of day, and smells may suddenly be overpowering."],
+[7, "The brain is adding cells at an astonishing rate, and hands and feet are emerging as tiny paddles. Baby has doubled in size since last week and the kidneys are in place.", "Nausea, food aversions and needing to pee more often are all common."],
+[8, "Fingers and toes are forming, still slightly webbed, and the eyelids nearly cover the eyes. Baby is moving constantly, though it is far too early for her to feel. Breathing tubes now run from the throat to the developing lungs.", "Exhaustion tends to be at its worst. The first prenatal appointment is usually between weeks 8 and 10."],
+[9, "The embryonic tail is gone and all the essential organs have begun to form. The heart has divided into four chambers and tiny earlobes are visible.", "Hormones are peaking, so mood swings and tiredness are common. Her waistband may start to feel snug."],
+[10, "Baby has graduated from embryo to fetus, and the most critical stage of organ formation is complete. Tiny nails are forming on fingers and toes, the limbs can bend and the kidneys are making urine.", "Often still queasy and tired. Blood screening such as NIPT can be done from about now, which is how many parents learn the sex early."],
+[11, "Baby is almost fully formed and is kicking, stretching and even hiccupping as the diaphragm develops. Tooth buds are appearing under the gums, and the fingers and toes are no longer webbed.", "Nausea begins to ease for some, and energy is slowly on its way back."],
+[12, "Reflexes are arriving: fingers open and close, toes curl and the mouth makes sucking movements. The intestines, which grew so fast they pushed into the umbilical cord, are moving back into the abdomen.", "The nuchal scan and first trimester screening usually happen between weeks 11 and 14."],
+[13, "Fingerprints have formed on the tiny fingertips and the vocal cords are developing. Veins and organs are clearly visible through the still-thin skin.", "Last week of the first trimester. Many women start to feel more like themselves, and a small bump may show."],
+[14, "Baby can squint, frown, grimace and possibly suck a thumb. Fine, downy hair called lanugo is starting to cover the body, and the liver and spleen are getting to work.", "Second trimester. Energy and appetite usually return, and nausea fades for most."],
+[15, "Baby can sense light through fused eyelids and is forming taste buds. The legs are now longer than the arms, and every joint and limb can move.", "Often the most comfortable stretch. A stuffy nose and the odd nosebleed are surprisingly common."],
+[16, "The head is more upright, the eyes can make slow movements and the ears are close to their final position. A growth spurt is coming: baby will double in weight over the next few weeks.", "The bump is becoming obvious. Some women feel the first faint flutters, though it is often later in a first pregnancy."],
+[17, "The skeleton is changing from soft cartilage to bone, and the umbilical cord is growing thicker and stronger. Sweat glands are developing and fat is beginning to form under the skin.", "Her center of gravity is shifting, and sharp twinges at the sides of the belly from stretching ligaments are common."],
+[18, "Baby is busy flexing arms and legs, and the ears now stand out from the head, so sounds may start to register. The nerves are being coated in protective myelin.", "First movements are often felt between 18 and 22 weeks, and the anatomy scan is usually booked for the same window."],
+[19, "The senses are developing fast, with areas of the brain specializing for smell, taste, hearing, vision and touch. A waxy protective coating called vernix is forming on the skin.", "Aches in the lower belly and hips are common as ligaments stretch, and leg cramps may start."],
+[20, "Halfway there. Baby is swallowing more, which is good practice for the digestive system, and is producing meconium, the first stool. From this week baby is measured head to toe instead of head to bottom.", "The anatomy scan checks baby from head to toe and can usually show the sex. The top of her uterus is about level with her belly button."],
+[21, "Movements have gone from flutters to proper kicks and nudges. Eyebrows and eyelids are present, and the bone marrow has started making blood cells.", "She may notice a pattern to the kicks. Swollen ankles can start to appear."],
+[22, "Baby looks like a miniature newborn, with distinct lips, eyelids and eyebrows. The eyes have formed, though the irises still lack pigment, and tooth buds sit below the gums.", "Stretch marks may appear, and strangers may start commenting on the bump."],
+[23, "Baby can hear sounds from outside, like voices or a barking dog, and can feel her moving around. Blood vessels in the lungs are developing to prepare for breathing.", "Swelling in the feet and ankles is common, and Braxton Hicks practice contractions can begin."],
+[24, "The lungs are growing their branches and the cells that make surfactant, the substance that helps the air sacs inflate. The skin is still thin and translucent, and baby is gaining about six ounces a week.", "The glucose screening test for gestational diabetes is done between 24 and 28 weeks."],
+[25, "Baby is starting to trade the lean look for baby fat, and the wrinkled skin is beginning to smooth out. Hair is growing and now has color and texture.", "Heartburn, backache and trouble sleeping are common. Her hair may look fuller than ever."],
+[26, "The ears are more developed and sensitive, so baby can pick out familiar voices. Baby is inhaling and exhaling small amounts of amniotic fluid, which is essential for lung development, and the eyes will begin to open soon.", "Sleep is getting harder and lower back pain is common."],
+[27, "Baby sleeps and wakes at regular intervals, opens and closes the eyes and may suck on fingers. The brain is very active as more tissue develops, and tiny hiccups are common.", "Last week of the second trimester. She may feel baby's rhythmic hiccups, and leg cramps at night."],
+[28, "Baby can blink and has eyelashes, and may see light filtering in through the womb. Billions of neurons are developing in the brain, and more body fat is being added for life outside.", "Third trimester. Appointments move to every two weeks, and the Tdap vaccine is offered between 27 and 36 weeks."],
+[29, "Muscles and lungs are maturing, and the head is growing to make room for the developing brain. The bones are soaking up calcium as the skeleton hardens.", "Heartburn and constipation are common, and she may be asked to start counting kicks."],
+[30, "Baby is surrounded by about a pint and a half of amniotic fluid, which will shrink as baby takes up more room. Eyesight keeps developing, though it will still be blurry at birth.", "Tiredness returns, often with clumsiness and mood swings. Sleeping comfortably is a project."],
+[31, "Baby can turn the head from side to side, and the arms, legs and body are plumping out as fat builds under the skin. Expect a lot of movement, with somersaults and strong kicks.", "Braxton Hicks contractions are more noticeable, and she may be short of breath as the uterus presses upward."],
+[32, "Baby has real toenails, fingernails and hair, or at least peach fuzz. The skin is becoming soft and smooth, and baby is practising breathing, sucking and swallowing.", "Her blood volume is up 40 to 50 percent. Heartburn and breathlessness are common as baby crowds her organs."],
+[33, "The skull bones are not fused, which lets them shift and overlap on the way through the birth canal. The rest of the skeleton is hardening and the wrinkled look is disappearing fast.", "Waddling, aching and struggling to get comfortable sitting or sleeping."],
+[34, "The central nervous system and lungs are maturing, and layers of fat are filling baby out to help regulate temperature after birth. Babies born now usually do very well with a little extra care.", "Fatigue is back in force. Feet are often swollen by evening."],
+[35, "There is not much room left, so the big somersaults give way to rolls and wiggles. The kidneys are fully developed and the liver can process some waste. From here it is mostly weight gain.", "Appointments go weekly from 36 weeks, and the group B strep swab is done at 36 to 37 weeks."],
+[36, "Baby is gaining about an ounce a day and shedding most of the downy lanugo and waxy vernix. Baby is probably head down by now, getting into position.", "Baby may drop lower into her pelvis, which makes breathing easier and walking harder."],
+[37, "Early term. The lungs and brain are still maturing and will keep doing so right up to birth. Baby is practising gripping, sucking, blinking and turning toward light.", "Nesting urges, more Braxton Hicks, and watching for signs of labor."],
+[38, "Baby has a firm grasp, and the organs are mature and ready for life outside. Eye color at birth may change over the first year as pigment develops.", "Swollen feet and ankles are normal. She will be watching for regular contractions or her water breaking."],
+[39, "Full term. Baby keeps building a layer of fat to help control body temperature after birth. The outer layers of skin are shedding as new skin forms underneath.", "Any day now. Weekly checks may look at whether her cervix is softening."],
+[40, "Due date week. The skull bones are still separate so the head can compress a little during birth. Only about 1 in 20 babies arrive on the exact due date, and first babies often come later.", "Waiting, and probably tired of being asked. Her provider may talk about extra monitoring or induction if she goes past 41 weeks."],
+[41, "Late term. Baby is fully ready and still growing. The care team will keep an eye on things with checks such as a non-stress test and an ultrasound of the fluid levels.", "Going past the due date is common, especially with a first baby. Induction is often offered between 41 and 42 weeks."]
+];
+// Size lists match the Pregnancy+ app week for week: week, food, animal, sweet treat (each with a stand-in emoji), length in inches, weight
+var S=[
+[3, "Strawberry seed", "🍓", "Water bear", "🦠", "Powdered candy grain", "✨", 0.05, ""],
+[4, "Chia seed", "🌱", "Baby seahorse", "🐠", "Sugar grain", "🧂", 0.05, ""],
+[5, "Sesame seed", "🌾", "Tiny tadpole", "🐸", "Sprinkle", "🌈", 0.1, ""],
+[6, "Pea", "🫛", "Ladybug", "🐞", "Chocolate chip", "🍫", 0.2, ""],
+[7, "Blueberry", "🫐", "Honey bee", "🐝", "Jelly bean", "🫘", 0.37, ""],
+[8, "Raspberry", "🍇", "Baby snail", "🐌", "Peppermint candy", "🍬", 0.6, ""],
+[9, "Cherry", "🍒", "Bumblebee", "🐝", "Marshmallow", "☁️", 0.9, ""],
+[10, "Strawberry", "🍓", "Butterfly", "🦋", "Chocolate truffle", "🍫", 1.22, "1.2 oz"],
+[11, "Fig", "🫒", "Tree frog", "🐸", "Macaron", "🍡", 1.6, "1.6 oz"],
+[12, "Plum", "🟣", "Hummingbird", "🐦", "Chocolate teacake", "🍮", 2.1, "2.1 oz"],
+[13, "Lemon", "🍋", "Chick", "🐥", "Cupcake", "🧁", 2.6, "2.6 oz"],
+[14, "Peach", "🍑", "Hamster", "🐹", "Large scone", "🥯", 5.8, "3.3 oz"],
+[15, "Apple", "🍎", "Pygmy hedgehog", "🦔", "Caramel apple", "🍏", 6.6, "4.1 oz"],
+[16, "Avocado", "🥑", "Chipmunk", "🐿️", "Croissant", "🥐", 7.3, "5.2 oz"],
+[17, "Pomegranate", "🍅", "Guinea pig", "🐹", "Waffle", "🧇", 8.0, "6.4 oz"],
+[18, "Bell pepper", "🫑", "Red squirrel", "🐿️", "Large cookie", "🍪", 8.7, "7.9 oz"],
+[19, "Mango", "🥭", "Duckling", "🦆", "Chocolate egg", "🥚", 9.5, "9.6 oz"],
+[20, "Banana", "🍌", "Prairie dog", "🦫", "Pair of mini pancakes", "🥞", 10.1, "11.7 oz"],
+[21, "Baking potato", "🥔", "Kitten", "🐱", "Large éclair", "🥖", 10.8, "14.1 oz"],
+[22, "Ear of corn", "🌽", "Rabbit", "🐇", "Chocolate calzone", "🥟", 11.4, "1.1 lb"],
+[23, "Grapefruit", "🍊", "Ferret", "🦦", "Small loaf cake", "🍞", 12.1, "1.3 lb"],
+[24, "Eggplant", "🍆", "Red fox cub", "🦊", "Fruit strudel", "🥧", 12.7, "1.5 lb"],
+[25, "Bunch of grapes", "🍇", "Chinchilla", "🐭", "Tall cake slice", "🍰", 13.3, "1.7 lb"],
+[26, "Turnip", "🧅", "Fennec fox", "🦊", "Half Yule-log cake", "🪵", 13.8, "2.0 lb"],
+[27, "Cauliflower", "🥦", "Baby koala", "🐨", "Swiss roll", "🍥", 14.4, "2.3 lb"],
+[28, "Coconut", "🥥", "Baby sloth", "🦥", "Three-scoop cone", "🍦", 14.9, "2.7 lb"],
+[29, "Butternut squash", "🍐", "Platypus", "🦫", "Loaf cake", "🍞", 15.4, "3.0 lb"],
+[30, "Sweetheart cabbage", "🥬", "Tiny otter", "🦦", "Yule-log cake", "🪵", 16.0, "3.4 lb"],
+[31, "Zucchini", "🥒", "Capuchin monkey", "🐒", "Christmas pudding", "🎄", 16.5, "3.9 lb"],
+[32, "Bunch of celery", "🌿", "Baby raccoon", "🦝", "Party jell-o", "🍮", 16.9, "4.3 lb"],
+[33, "Pineapple", "🍍", "Red panda", "🐼", "Fruit crumble", "🥧", 17.3, "4.8 lb"],
+[34, "Cantaloupe melon", "🍈", "Baby kangaroo", "🦘", "Bundt cake", "🍩", 17.8, "5.2 lb"],
+[35, "Honeydew melon", "🍈", "Lamb", "🐑", "Jam-filled sponge cake", "🍰", 18.2, "5.7 lb"],
+[36, "Savoy cabbage", "🥬", "Cat", "🐈", "Trifle", "🍨", 18.6, "6.2 lb"],
+[37, "Leek", "🌱", "Yorkie", "🐕", "Pavlova", "🍧", 19.0, "6.7 lb"],
+[38, "Papaya", "🥭", "Baby goat", "🐐", "Panettone", "🍞", 19.4, "7.1 lb"],
+[39, "Summer squash", "🥒", "Newborn seal", "🦭", "Doughnut tower", "🍩", 19.7, "7.6 lb"],
+[40, "Pumpkin", "🎃", "Cheetah cub", "🐆", "Profiterole tower", "🍡", 20.1, "8.0 lb"],
+[41, "Watermelon", "🍉", "Maltese", "🐩", "Triple-layer cake", "🎂", 20.1, "8.0 lb"]
+];
+var MODES=[["food","Foods","fruit","The produce aisle"],["animal","Animals","critter","The petting zoo"],["sweet","Sweet treats","treat","The bakery case"]]
+// first week the cue applies from, cue for the friend or sister reading this
+var CUES=[
+[0,"Very early days. Keep the news close unless she has shared it widely."],
+[8,"Nausea and exhaustion tend to peak about now. Bland snacks and low-key plans go a long way."],
+[12,"First trimester screening happens around now. Many people share the news once it is done."],
+[14,"Energy often comes back in these weeks. A good window for a dinner or a trip together."],
+[18,"The anatomy scan is usually between 18 and 22 weeks. Ask how it went."],
+[22,"Kicks are getting stronger. The glucose test comes up between 24 and 28 weeks."],
+[28,"Third trimester. Shower season, and sleep is getting harder for her."],
+[32,"Appointments move to every two weeks. Offer a ride, a meal or a hand with the nursery."],
+[36,"Weekly appointments now. Hospital bag time, and a good moment to stock her freezer."],
+[39,"Any day now. Text her without expecting a reply."],
+[41,"Past the due date. Skip asking for news and send food."]
+];
+// every other week: first week it applies from, something nice to do
+var NUDGES=[
+[4, "She told you early, which means she trusts you with it. Be normal with her and keep it to yourself."],
+[8, "Drop off nausea-friendly snacks: ginger chews, plain crackers, sour candy, fizzy water."],
+[10, "Offer a plan she can cancel without guilt: a short walk or a movie on the couch."],
+[12, "First trimester scan time. Remember the date and ask how it went."],
+[14, "Second trimester energy is back. Book the dinner or the day out now."],
+[16, "Go maternity shopping with her, or send something comfy: leggings, a body pillow, good socks."],
+[18, "The anatomy scan is coming up. Put the date in your calendar."],
+[20, "Halfway. Mark it with flowers, a card or her favorite treat."],
+[22, "Ask about names and nursery plans and let her talk. Or ask about anything except the baby. She is still her."],
+[24, "The glucose test is a long, dull appointment. Offer company, or a proper lunch after."],
+[26, "Shower planning time. Check dates, the guest list and the registry with her. If the shower has already happened, send the photos you took."],
+[28, "Third trimester. Offer one concrete job: building the crib, sorting clothes, a hardware store run."],
+[30, "Get a proper catch-up in before life changes: a pedicure, brunch or a slow walk."],
+[32, "Set up a meal train, or pick the freezer meals you will make her."],
+[34, "Ask about the practical list: hospital bag, car seat, who is watching pets or older kids."],
+[36, "Stock her freezer and drop off snacks for the hospital bag."],
+[38, "Keep check-ins light. Do not ask if there is any news."],
+[40, "Due date week. Distract her: a list of shows, a walk, her favorite takeout."],
+[41, "She is over being asked. Send food or something silly and ask nothing."]
+];
+var LOGO='<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="19" fill="#FF7A2F"/><circle cx="32" cy="32" r="23" fill="#1B1440"/><circle cx="32" cy="32" r="16" fill="none" stroke="#6FD3A4" stroke-width="1.5" opacity=".55"/><circle cx="32" cy="32" r="8" fill="none" stroke="#6FD3A4" stroke-width="1.5" opacity=".55"/><path d="M32 32V9a23 23 0 0 1 20 11.5z" fill="#6FD3A4" opacity=".4"/><path d="M32 32V9" stroke="#6FD3A4" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="22" r="4.5" fill="#FFF3E6"/><circle cx="22" cy="41" r="2.5" fill="#FF7A2F"/><circle cx="32" cy="32" r="2" fill="#6FD3A4"/></svg>';
+var STORK='<svg viewBox="0 0 56 36" xmlns="http://www.w3.org/2000/svg"><path d="M3 17c9-9 21-10 30-3l8-3-6 7c-7 7-20 7-32-1z" fill="#fff"/><path d="M6 16C11 5 20 2 28 5c-7 2-11 6-13 12z" fill="#B9AEE6"/><path d="M40 11l11 2-11 3z" fill="#FF8A4C"/><circle cx="38" cy="12" r="1" fill="#1B1440"/><path d="M50 13v9" stroke="#fff" stroke-width="1.5"/><path d="M44 23h12l-2 8a4 4 0 0 1-8 0z" fill="#FFD9C2"/><circle cx="50" cy="24" r="3.5" fill="#FFE9DC"/></svg>';
+var MILES=[[98,"Second trimester begins"],[140,"Halfway point"],[196,"Third trimester begins"],[259,"Early term"],[273,"Full term"],[280,"Due date"]];
+var SEX={"":"Not known yet",girl:"Girl",boy:"Boy",surprise:"Keeping it a surprise"};
+
+function parseState(t){try{var s=JSON.parse(t);if(s&&Array.isArray(s.people))return s}catch(e){}return null}
+var state=parseState(document.getElementById("app-state").textContent)||{rev:0,people:[]};
+try{var loc=parseState(localStorage.getItem(LS));if(loc&&(loc.rev||0)>(state.rev||0))state=loc}catch(e){}
+
+var editing={}, drafts={}, status="", artifactP=null, current=null, tab="radar";
+
+function day(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function fromISO(s){var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function toISO(d){function p(n){return(n<10?"0":"")+n}return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function diff(a,b){return Math.round((a-b)/864e5)}
+function fmt(d){return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})}
+function fmtShort(d){return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}
+function plural(n,w){return n+" "+w+(n===1?"":"s")}
+
+// Pure: where a pregnancy stands on a given day.
+function standing(dueISO,today){
+  var due=fromISO(dueISO);if(!due)return null;
+  var toGo=diff(due,today), g=280-toGo;
+  var wk=Math.floor(g/7), d=((g%7)+7)%7;
+  var tri=g<98?1:g<196?2:3;
+  var next=null;
+  for(var i=0;i<MILES.length;i++){if(MILES[i][0]>g){next={label:MILES[i][1],date:addDays(due,MILES[i][0]-280)};break}}
+  return {due:due,toGo:toGo,g:g,wk:wk,d:d,tri:tri,next:next};
+}
+function modeIx(){for(var i=0;i<MODES.length;i++)if(MODES[i][0]===state.mode)return i;return 0}
+function phrase(n){
+  if(/^Half /.test(n))return "half a "+n.slice(5);
+  var t=/^(Yorkie|Maltese|Swiss|Christmas|Yule)/.test(n)?n:n.charAt(0).toLowerCase()+n.slice(1);
+  return (/^[aeiouAEIOUé]/.test(t)?"an ":"a ")+t;
+}
+// [week, "a thing", emoji, length, weight, baby note, her note, exact name, the other two lists]
+function metric(){return state.units==="metric"}
+function len(inches){return metric()?(Math.round(inches*25.4)/10)+" cm":inches+" in"}
+function wt(t){
+  if(!t||!metric())return t;
+  var m=/^([\d.]+) (oz|lb)$/.exec(t);if(!m)return t;
+  var g=parseFloat(m[1])*(m[2]==="oz"?28.35:453.6);
+  return g<1000?(g<20?Math.round(g*10)/10:Math.round(g))+" g":(Math.round(g/100)/10)+" kg";
+}
+// Optional dates the owner adds per person: shower, anatomy scan, one of their own.
+function keyDates(p){
+  var a=[];
+  if(p.shower)a.push(["baby shower",p.shower]);
+  if(p.scan)a.push(["anatomy scan",p.scan]);
+  if(p.other&&p.other.date)a.push([p.other.label||"key date",p.other.date]);
+  return a;
+}
+function ageText(p,today){var a=diff(today,fromISO(p.born));if(a<0)return "";if(a===0)return "born today";var w=Math.floor(a/7),d=a%7;return (w?plural(w,"week"):"")+(w&&d?", ":"")+(d||!w?plural(d,"day"):"")+" old"}
+function kid(p){return p.baby?p.baby.split(" ")[0]:"Baby"}
+function sizeFor(wk){
+  if(wk<3)return null;
+  var i=Math.min(wk,41)-3, r=S[i], n=N[i], m=modeIx(), o=[];
+  for(var k=0;k<3;k++)if(k!==m)o.push(r[2+k*2]+" "+r[1+k*2]);
+  return [r[0],phrase(r[1+m*2]),r[2+m*2],len(r[7]),wt(r[8]),n[1],n[2],r[1+m*2],o];
+}
+var MODE_EMOJI=["🍓","🐹","🧁"];
+function setMode(i){if(i!==modeIx()){state.mode=MODES[i][0];save()}}
+function modeSwitch(){
+  var m=modeIx();
+  return h("div",{"class":"modes",role:"group","aria-label":"Show sizes as"},MODES.map(function(x,i){
+    return h("button",{type:"button","class":i===m?"on":null,"aria-pressed":i===m?"true":"false",onclick:function(){setMode(i)}},h("span",{"aria-hidden":"true"},MODE_EMOJI[i])," "+x[1])}));
+}
+function cueFor(wk){var c=CUES[0][1];for(var i=0;i<CUES.length;i++)if(wk>=CUES[i][0])c=CUES[i][1];return c}
+function nudgeFor(wk){var n=null;for(var i=0;i<NUDGES.length;i++)if(wk>=NUDGES[i][0])n=NUDGES[i];return n}
+function nextNudge(wk){for(var i=0;i<NUDGES.length;i++)if(NUDGES[i][0]>wk)return NUDGES[i];return null}
+function dueLabel(p,s){return (p.approx?"around ":"")+fmt(s.due)}
+function toGoText(s){return s.toGo<0?plural(-s.toGo,"day")+" past":s.toGo===0?"Due today":s.toGo>=14?plural(Math.floor(s.toGo/7),"week")+(s.toGo%7?", "+plural(s.toGo%7,"day"):""):plural(s.toGo,"day")}
+
+function h(tag,attrs){
+  var el=document.createElement(tag),i,k;
+  if(attrs)for(k in attrs){
+    if(attrs[k]==null||attrs[k]===false)continue;
+    if(k==="class")el.className=attrs[k];
+    else if(k.slice(0,2)==="on")el.addEventListener(k.slice(2),attrs[k]);
+    else if(k==="value")el.value=attrs[k];
+    else el.setAttribute(k,attrs[k]===true?"":attrs[k]);
+  }
+  for(i=2;i<arguments.length;i++){var c=arguments[i];if(c==null||c===false)continue;
+    if(Array.isArray(c))c.forEach(function(x){if(x)el.appendChild(typeof x==="string"?document.createTextNode(x):x)});
+    else el.appendChild(typeof c==="string"?document.createTextNode(c):c)}
+  return el;
+}
+
+var TABS=[["radar","Radar","","📡"],["week","This week","#this-week","🍼"],["flights","Flights","#flights","🧳"]];
+function setHash(want){try{if(location.hash!==want){if(want)location.hash=want;else history.replaceState(null,"",location.pathname+location.search)}}catch(e){}}
+function go(id){
+  current=id||null;
+  var t="";TABS.forEach(function(x){if(x[0]===tab)t=x[2]});
+  setHash(id?"#baby-"+id:t);
+  render();
+  try{window.scrollTo(0,0)}catch(e){}
+}
+function goTab(t){tab=t;go(null)}
+function readHash(){
+  var hs=location.hash||"", m=/^#baby-([A-Za-z0-9-]+)$/.exec(hs);
+  current=m?m[1]:null;
+  if(!m){tab="radar";TABS.forEach(function(x){if(x[2]&&x[2]===hs)tab=x[0]})}
+}
+function find(id){for(var i=0;i<state.people.length;i++)if(state.people[i].id===id)return state.people[i];return drafts[id]||null}
+
+function buildDoc(){
+  var css=document.getElementById("app-css").textContent, js=document.getElementById("app-js").textContent;
+  var json=JSON.stringify(state).replace(/</g,"\\u003c");
+  var end="</scr"+"ipt>";
+  return '<!DOCTYPE html>\n<html lang="en"><head>'+HEAD+'<style id="app-css">'+css+'</sty'+'le></head><body><div id="app"></div><script type="application/json" id="app-state">'+json+end+'<script id="app-js">'+js+end+'</body></html>';
+}
+function save(){
+  state.rev=Date.now();
+  var local=false;
+  try{localStorage.setItem(LS,JSON.stringify(state));local=true}catch(e){}
+  status="Saving…";render();
+  var fallback=function(){status=local?(state.shared?"Saved in this browser.":"Saved on this device only. Open this page in Claude as its owner to save it everywhere."):"Could not save. These changes will be lost when the page closes.";render()};
+  if(!artifactP){fallback();return}
+  artifactP.then(function(a){
+    if(!a){fallback();return}
+    return a.publish(buildDoc()).then(function(){status="Saved.";render()});
+  }).catch(fallback);
+}
+
+function sorted(){
+  return state.people.slice().sort(function(a,b){
+    var ka=a.born?3:a.due?1:2, kb=b.born?3:b.due?1:2;
+    if(ka!==kb)return ka-kb;
+    if(ka===1)return a.due<b.due?-1:a.due>b.due?1:0;
+    if(ka===3)return a.born<b.born?1:-1;
+    return 0;
+  });
+}
+
+function editForm(p,today){
+  var id="f-"+p.id, saved=state.people.indexOf(p)>=0;
+  var fName=h("input",{id:id+"-name",type:"text",value:p.name||"",required:true,autocomplete:"off"});
+  var fRel=h("input",{id:id+"-rel",type:"text",value:p.rel||"",placeholder:"Sister, friend, me…",autocomplete:"off"});
+  var fCity=h("select",{id:id+"-city"},[h("option",{value:""},"Not on the map")].concat(CITIES.map(function(c){return c[0]}).sort().map(function(n){return h("option",{value:n},n)})));
+  fCity.value=p.city||"";
+  var fDue=h("input",{id:id+"-due",type:"date",value:p.due||""});
+  var fWk=h("input",{id:id+"-wk",type:"number",min:"1",max:"42",inputmode:"numeric",placeholder:"e.g. 18"});
+  var fSex=h("select",{id:id+"-sex"},Object.keys(SEX).map(function(k){return h("option",{value:k},SEX[k])}));
+  fSex.value=p.sex||"";
+  var fBaby=h("input",{id:id+"-baby",type:"text",value:p.baby||"",placeholder:"Name or nickname",autocomplete:"off"});
+  var fBorn=h("input",{id:id+"-born",type:"date",value:p.born||""});
+  var fApprox=h("input",{id:id+"-approx",type:"checkbox"});fApprox.checked=!!p.approx;
+  var fNotes=h("textarea",{id:id+"-notes",placeholder:"Registry, hospital, anything else"});fNotes.value=p.notes||"";
+  var fShower=h("input",{id:id+"-shower",type:"date",value:p.shower||""});
+  var fScan=h("input",{id:id+"-scan",type:"date",value:p.scan||""});
+  var fOL=h("input",{id:id+"-ol",type:"text",value:(p.other&&p.other.label)||"",placeholder:"e.g. Gender reveal",autocomplete:"off"});
+  var fOD=h("input",{id:id+"-od",type:"date",value:(p.other&&p.other.date)||""});
+  var fBW=h("input",{id:id+"-bw",type:"text",value:p.bweight||"",placeholder:"e.g. 7 lb 4 oz",autocomplete:"off"});
+  var armed=false;
+  var del=h("button",{type:"button","class":"danger",onclick:function(){
+    if(!armed){armed=true;del.textContent="Tap again to remove";return}
+    state.people=state.people.filter(function(x){return x.id!==p.id});delete editing[p.id];current=null;save();go(null);
+  }},"Remove");
+  return h("form",{onsubmit:function(e){
+      e.preventDefault();
+      var name=fName.value.trim();if(!name){fName.focus();return}
+      p.name=name;p.rel=fRel.value.trim();if(fCity.value)p.city=fCity.value;else delete p.city;
+      var wk=parseInt(fWk.value,10);
+      if(fDue.value)p.due=fDue.value;
+      else if(wk>=1&&wk<=42)p.due=toISO(addDays(today,280-wk*7));
+      else delete p.due;
+      if(fApprox.checked&&p.due)p.approx=true;else delete p.approx;
+      p.sex=fSex.value;p.baby=fBaby.value.trim();p.notes=fNotes.value.trim();
+      if(fBorn.value)p.born=fBorn.value;else delete p.born;
+      if(fShower.value)p.shower=fShower.value;else delete p.shower;
+      if(fScan.value)p.scan=fScan.value;else delete p.scan;
+      if(fOD.value)p.other={label:fOL.value.trim(),date:fOD.value};else delete p.other;
+      if(fBW.value.trim())p.bweight=fBW.value.trim();else delete p.bweight;
+      if(!saved){state.people.push(p);delete drafts[p.id]}
+      delete editing[p.id];save();
+    }},
+    h("div",{"class":"two"},h("label",null,"Who is expecting",fName),h("label",null,"Relationship",fRel)),
+    h("label",null,"Lives in",fCity,h("span",{"class":"hint"},"The stork flies here on the map. Pick the nearest city.")),
+    h("div",{"class":"two"},
+      h("label",null,"Due date",fDue),
+      h("label",null,"Or weeks along today",fWk)),
+    h("label",{"class":"check"},fApprox,"This date is a rough guess"),
+    h("span",{"class":"hint"},"Enter either one. Weeks along is converted to a due date, so the count keeps moving on its own."),
+    h("div",{"class":"two"},h("label",null,"Baby is a",fSex),h("label",null,"Baby's name",fBaby)),
+    h("div",{"class":"seclabel"},"Key dates (optional)"),
+    h("div",{"class":"two"},h("label",null,"Baby shower",fShower),h("label",null,"Anatomy scan",fScan)),
+    h("div",{"class":"two"},h("label",null,"Another date",fOD),h("label",null,"What is it",fOL)),
+    h("label",null,"Notes",fNotes),
+    h("div",{"class":"seclabel"},"Once the baby arrives"),
+    h("div",{"class":"two"},h("label",null,"Born on",fBorn),h("label",null,"Birth weight",fBW)),
+    h("div",{"class":"row"},
+      h("button",{type:"submit","class":"primary"},"Save"),
+      h("button",{type:"button",onclick:function(){delete editing[p.id];if(!saved){delete drafts[p.id];go(null)}else render()}},"Cancel"),
+      saved?del:null)
+  );
+}
+
+function babyFacts(p){
+  return h("div",{"class":"facts"},
+    h("div",{"class":"fact"},h("small",null,"Baby"),h("b",null,SEX[p.sex||""])),
+    h("div",{"class":"fact"},h("small",null,"Name"),h("b",null,p.baby||"Not shared yet")));
+}
+function bar(s){
+  function seg(a,b){var v=Math.max(0,Math.min(1,(s.g-a)/(b-a)));var u=h("u");u.style.width=(v*100)+"%";return h("i",null,u)}
+  return h("div",{"class":"bar",role:"img","aria-label":Math.max(0,Math.min(100,Math.round(s.g/2.8)))+"% of 40 weeks"},seg(0,98),seg(98,196),seg(196,280));
+}
+function weekLine(s){return h("div",{"class":"week"},"Week "+Math.max(s.wk,0)+" ",h("small",null,s.g>=0?"+ "+plural(s.d,"day"):""))}
+function triPill(s){return h("span",{"class":"pill t"+s.tri},["First","Second","Third"][s.tri-1]+" trimester")}
+function nameRow(p,extra){return h("div",{"class":"row split"},h("div",{"class":"row"},h("h3",null,p.name||"New pregnancy"),p.rel?h("span",{"class":"chip"},p.rel):null),extra)}
+
+// One nudge: a nice thing to do for her, about every other week.
+function nudgeBlock(p,s,compact){
+  var n=nudgeFor(s.wk);if(!n||s.wk<4)return null;
+  var done=(p.done||[]).indexOf(n[0])>=0;
+  if(compact&&done)return null;
+  var tick=h("button",{type:"button","class":"small",onclick:function(){
+    p.done=(p.done||[]).filter(function(x){return x!==n[0]});if(!done)p.done.push(n[0]);save()}},done?"Not done yet":state.hidePoints?"Done":"Done, +10 pts");
+  var nx=nextNudge(s.wk), when=nx&&!compact?"Next one around "+fmtShort(addDays(s.due,nx[0]*7-280))+".":"";
+  return h("div",{"class":"nudge"+(done?" done":"")},
+    h("small",null,compact?"For "+p.name+" · week "+s.wk:"Nice thing to do"+(done?" · done":"")),
+    h("p",null,n[1]),
+    h("div",{"class":"row"},tick,when?h("span",{"class":"hint"},when):null));
+}
+function nudges(today){
+  var lv=sorted().filter(function(p){return !p.born&&standing(p.due,today)});
+  if(!lv.length)return null;
+  var cards=lv.map(function(p){return nudgeBlock(p,standing(p.due,today),true)}).filter(Boolean);
+  return h("section",{"class":"sec"},h("h2",null,"Nice things to do"),
+    cards.length?h("div",{"class":"nudges"},cards):h("p",{"class":"muted"},"All caught up. A fresh idea shows up about every two weeks for each flight."));
+}
+
+// This week tab: one card per pregnancy with the size in the chosen list.
+function weekCard(p,today){
+  var open=function(e){e.preventDefault();go(p.id)};
+  if(p.born)return h("a",{"class":"card wk",href:"#baby-"+p.id,onclick:open},
+    h("div",{"class":"big","aria-hidden":"true"},"👶"),h("h3",null,p.name),h("p",null,(p.baby||"Baby")+" has landed"),h("p",{"class":"muted"},"Born "+fmt(fromISO(p.born))));
+  var s=standing(p.due,today);
+  if(!s)return h("a",{"class":"card wk",href:"#baby-"+p.id,onclick:open},h("h3",null,p.name||"New flight"),h("p",{"class":"muted"},"No due date yet. Open to add it."));
+  var z=sizeFor(s.wk);
+  return h("a",{"class":"card wk",href:"#baby-"+p.id,"aria-label":"Open "+p.name,onclick:open},
+    h("div",{"class":"big","aria-hidden":"true"},z?z[2]:"✨"),
+    h("div",{"class":"row"},h("h3",null,p.name),triPill(s)),
+    weekLine(s),
+    h("p",{"class":"as"},z?"The size of "+z[1]:"Too early for a size"),
+    z?h("p",{"class":"muted meas"},z[3]+(s.wk>=14?" head to toe":" long")+(z[4]?" · "+z[4]:"")):null,
+    z?h("p",{"class":"clip"},z[5]):null,
+    h("span",{"class":"open"},"Full profile →"));
+}
+// Everyone's food, animal and sweet treat at once. With notes on This week, compact on Radar.
+function glance(today,notes){
+  var ps=sorted().filter(function(p){return notes||(!p.born&&standing(p.due,today)&&standing(p.due,today).wk>=3)});
+  if(!ps.length)return null;
+  var m=modeIx();
+  return h("section",{"class":"glance"+(notes?" full":""),"aria-label":"Everyone's sizes this week"},ps.map(function(p){
+    var open={"class":"grow",href:"#baby-"+p.id,onclick:function(e){e.preventDefault();go(p.id)}};
+    if(p.born)return h("a",open,h("div",{"class":"gwho"},h("b",null,p.name),h("span",null,"Landed")),h("p",{"class":"gnote"},"👶 "+(p.baby||"Baby")+" has landed, born "+fmt(fromISO(p.born))+"."));
+    var s=standing(p.due,today);
+    if(!s)return h("a",open,h("div",{"class":"gwho"},h("b",null,p.name||"New flight")),h("p",{"class":"gnote"},"No due date yet. Open to add it."));
+    if(s.wk<3)return h("a",open,h("div",{"class":"gwho"},h("b",null,p.name),h("span",null,"Week "+s.wk)),h("p",{"class":"gnote"},"Too early for a size. Check back at week 3."));
+    var r=S[Math.min(s.wk,41)-3], z=sizeFor(s.wk);
+    return h("a",open,
+      h("div",{"class":"gwho"},h("b",null,p.name),h("span",null,"Week "+s.wk+(notes&&s.d?" + "+s.d+"d":""))),
+      h("div",{"class":"gset"},MODES.map(function(x,i){
+        return h("div",{"class":"gi"+(i===m?" on":""),title:x[1]},h("em",{"aria-hidden":"true"},r[2+i*2]),h("span",null,r[1+i*2]))})),
+      notes?h("p",{"class":"gnote"},h("span",{"class":"gmeas"},z[3]+(s.wk>=14?" head to toe":" long")+(z[4]?" · "+z[4]:"")+". "),z[5]):null);
+  }));
+}
+// Flights tab: the roster.
+function tile(p,today){
+  var kids=[h("div",{"class":"row split"},h("div",{"class":"row"},h("h3",null,p.name||"New flight"),p.rel?h("span",{"class":"chip"},p.rel):null),h("span",{"class":"code"},p.due?flightCode(p):""))];
+  if(p.born){kids.push(h("p",null,h("b",null,(p.baby||"Baby")+" has landed")," · born "+fmt(fromISO(p.born))))}
+  else{
+    var s=standing(p.due,today);
+    if(!s)kids.push(h("p",{"class":"muted"},"No due date yet. Open to add it."));
+    else{
+      kids.push(h("div",{"class":"row split"},weekLine(s),triPill(s)));
+      kids.push(bar(s));
+      kids.push(h("p",null,h("b",null,"Due "+dueLabel(p,s)),h("span",{"class":s.toGo<0?"late":"muted"}," · "+toGoText(s)+(s.toGo>0?" to go":""))));
+      var bits=[];if(p.sex)bits.push(SEX[p.sex]);if(p.baby)bits.push(p.baby);if(p.city)bits.push("landing in "+p.city);
+      if(bits.length)kids.push(h("p",{"class":"muted"},bits.join(" · ")));
+    }
+  }
+  return h("a",{"class":"card tile",href:"#baby-"+p.id,"aria-label":"Open "+(p.name||"details"),onclick:function(e){e.preventDefault();go(p.id)}},kids);
+}
+// On a profile: all three size lists side by side, the chosen one lit up. Tap one to switch everywhere.
+function sizeTrio(s){
+  if(s.wk<3)return h("p",{"class":"muted"},"Too early for a size comparison. Check back at week 3.");
+  var r=S[Math.min(s.wk,41)-3], m=modeIx();
+  return h("div",{"class":"trio",role:"group","aria-label":"Size this week, three ways"},MODES.map(function(x,i){
+    return h("button",{type:"button","class":"tri"+(i===m?" on":""),"aria-pressed":i===m?"true":"false",onclick:function(){setMode(i)}},
+      h("small",null,x[1]),h("em",{"aria-hidden":"true"},r[2+i*2]),h("b",null,r[1+i*2]))}));
+}
+// Full profile for one pregnancy.
+function detail(p,today){
+  var top=h("div",{"class":"row split"},
+    h("div",{"class":"row"},h("h2",{"class":"pname"},p.name||"New flight"),p.rel?h("span",{"class":"chip"},p.rel):null,p.due&&!editing[p.id]?h("span",{"class":"code"},"Flight "+flightCode(p)):null),
+    editing[p.id]?null:h("button",{type:"button","class":"small",onclick:function(){editing[p.id]=true;render()}},"Edit"));
+  if(editing[p.id])return h("article",{"class":"card"},top,editForm(p,today));
+  if(p.born){
+    var b=fromISO(p.born), age=diff(today,b);
+    return h("div",{"class":"profile"},
+      h("article",{"class":"card landed"},age>=0&&age<=7?confetti():null,top,
+        h("div",{"class":"hero"},h("div",{"class":"big","aria-hidden":"true"},"👶"),h("h3",null,kid(p)+" has landed"),h("p",{"class":"muted"},"Born "+fmt(b)+(age>=0?" · "+ageText(p,today):""))),
+        h("div",{"class":"facts"},
+          h("div",{"class":"fact"},h("small",null,"Name"),h("b",null,p.baby||"Not shared yet")),
+          h("div",{"class":"fact"},h("small",null,"Birth weight"),h("b",null,p.bweight||"Not added yet")),
+          h("div",{"class":"fact"},h("small",null,"Baby"),h("b",null,SEX[p.sex||""])),
+          h("div",{"class":"fact"},h("small",null,"Due date was"),h("b",null,p.due?fmt(fromISO(p.due)):"Not known"))),
+        shareBtn(p,today)),
+      cityOf(p)?h("section",{"class":"radar slim"},h("div",{"class":"lanes"},lane(p,today))):null,
+      p.notes?h("article",{"class":"card"},h("div",{"class":"note"},h("small",null,"Notes"),h("p",null,p.notes))):null);
+  }
+  var s=standing(p.due,today);
+  if(!s){
+    return h("article",{"class":"card"},top,
+      h("p",{"class":"muted"},"No due date yet. Add a due date, or how many weeks along she is today, and the stork takes off."),
+      h("div",null,h("button",{type:"button","class":"primary",onclick:function(){editing[p.id]=true;render()}},"Add the due date")));
+  }
+  var kd=keyDates(p);
+  var z=sizeFor(s.wk), late=s.toGo<0, nz=s.wk<41?sizeFor(Math.max(s.wk+1,3)):null;
+  return h("div",{"class":"profile"},
+    h("article",{"class":"card"},top,
+      h("div",{"class":"row split"},weekLine(s),triPill(s)),
+      bar(s),
+      h("div",{"class":"seclabel"},"This week she is the size of"),
+      sizeTrio(s),
+      z?h("p",{"class":"muted meas"},"About "+z[3]+(s.wk>=14?" head to toe":" long")+(z[4]?" and "+z[4]:"")+"."+(nz&&!late?" Next week: "+nz[1]+", from "+fmtShort(addDays(today,7-s.d))+".":"")):null,
+      h("div",{"class":"facts"},
+        h("div",{"class":"fact"},h("small",null,p.approx?"Due (rough guess)":"Due"),h("b",null,dueLabel(p,s))),
+        h("div",{"class":"fact"},h("small",null,late?"Overdue":"To go"),h("b",{"class":late?"late":null},toGoText(s))),
+        h("div",{"class":"fact"},h("small",null,"Baby"),h("b",null,SEX[p.sex||""])),
+        h("div",{"class":"fact"},h("small",null,"Name"),h("b",null,p.baby||"Not shared yet")))),
+    h("section",{"class":"radar slim"},h("div",{"class":"lanes"},lane(p,today))),
+    h("article",{"class":"card"},
+      z?h("div",{"class":"note"},h("small",null,"Baby this week"),h("p",null,z[5])):null,
+      z?h("div",{"class":"note"},h("small",null,"How "+p.name+" may be feeling"),h("p",null,z[6])):null,
+      h("div",{"class":"note cue"},h("small",null,"Good to know"),h("p",null,cueFor(s.wk))),
+      s.next&&s.next.label!=="Due date"?h("p",{"class":"muted"},s.next.label+" on "+fmt(s.next.date)+"."):null),
+    h("article",{"class":"card"},flightLog(s),nudgeBlock(p,s,false),
+      p.notes?h("div",{"class":"note"},h("small",null,"Notes"),h("p",null,p.notes)):null,
+      kd.length?h("div",{"class":"note"},h("small",null,"Key dates"),h("ul",{"class":"kd"},kd.map(function(x){var k=diff(fromISO(x[1]),today);
+        return h("li",null,h("b",null,x[0].charAt(0).toUpperCase()+x[0].slice(1))," · "+fmt(fromISO(x[1]))+(k===0?" · today":k>0?" · in "+plural(k,"day"):" · done"))}))):null,
+      shareBtn(p,today),
+      arriving[p.id]?arriveForm(p,today):s.wk>=24?h("div",null,h("button",{type:"button","class":s.toGo<=7?"primary":null,onclick:function(){arriving[p.id]=true;render()}},"The stork has landed")):null));
+}
+
+// Switches in the next two weeks, across everyone.
+function comingUp(today){
+  var ev=[];
+  state.people.forEach(function(p){
+    if(p.born)return;var s=standing(p.due,today);if(!s)return;
+    for(var k=0;k<14;k++){
+      var g=s.g+k, flag=null;
+      for(var i=0;i<MILES.length;i++)if(MILES[i][0]===g)flag=MILES[i][1];
+      if(g%7===0&&g>=21&&g<=294){var z=sizeFor(g/7);
+        ev.push({k:k,p:p,emoji:g===280?"🎉":z[2],text:g===280?"is due":g>280?"is "+plural(g/7-40,"week")+" past the due date":"hits week "+(g/7)+", the size of "+z[1],flag:g===280?null:flag})}
+    }
+  });
+  state.people.forEach(function(p){keyDates(p).forEach(function(kd){var k=diff(fromISO(kd[1]),today);
+    if(k>=0&&k<14)ev.push({k:k,p:p,emoji:"📌",text:"has her "+kd[0],flag:null})})});
+  ev.sort(function(a,b){return a.k-b.k});
+  if(!ev.length)return null;
+  return h("section",{"class":"sec"},h("h2",null,"Coming up"),
+    h("ul",{"class":"up"},ev.map(function(e){
+      return h("li",null,h("time",null,e.k===0?"Today":e.k===1?"Tomorrow":fmtShort(addDays(today,e.k))),h("em",{"aria-hidden":"true"},e.emoji),
+        h("span",null,h("b",null,e.p.name)," "+e.text+".",e.flag?h("span",{"class":"flag"}," "+e.flag+"."):null))})));
+}
+function aisle(today){
+  var at={};
+  state.people.forEach(function(p){if(p.born)return;var s=standing(p.due,today);if(!s||s.wk<3)return;var w=Math.min(s.wk,41);(at[w]=at[w]||[]).push(p.name)});
+  var cells=S.map(function(q){
+    var r=sizeFor(q[0]), who=at[r[0]], tri=r[0]<14?1:r[0]<28?2:3;
+    return h("div",{"class":"cell b"+tri+(who?" on":""),title:"Week "+r[0]+": "+r[7]},"wk "+r[0],h("em",{"aria-hidden":"true"},r[2]),h("span",{"class":"nm"},r[7]),
+      who?who.map(function(n){return h("span",{"class":"who"},n)}):null);
+  });
+  var sc=h("div",{"class":"scroller",tabindex:"0","aria-label":"Size by week, weeks 3 to 41"},h("div",{"class":"ruler"},cells));
+  setTimeout(function(){var on=sc.querySelector(".on");if(on)sc.scrollLeft=Math.max(0,on.offsetLeft-80)},0);
+  return h("section",{"class":"aisle"},h("h2",null,MODES[modeIx()][3]),
+    h("p",{"class":"muted"},"Every week from 3 to 41, with each name pinned to where she is today."),sc);
+}
+function summary(today){
+  var live=state.people.filter(function(p){return !p.born}), dated=live.filter(function(p){return standing(p.due,today)});
+  if(!state.people.length)return "Nobody here yet. Add the first pregnancy.";
+  var t=(live.length===1?"1 baby":live.length+" babies")+" on the way.";
+  if(live.length===0)t="Everyone has arrived.";
+  if(dated.length){var n=sorted().filter(function(p){return !p.born&&p.due})[0];var s=standing(n.due,today);
+    t+=" Next up is "+n.name+", due "+dueLabel(n,s)+".";}
+  else if(live.length)t+=" Add due dates to start the countdowns.";
+  return t;
+}
+
+var LAND="M-136 108l3 1l3 0l-1 1l-2 0l-1 0l-1 1l-1 0l-2 0l-2-1l-2 0l-3-1l-2-1l-2-2l1 0l3 1l3 1l1-1l0-1l2-1l2 0l0 1l1 2zM-117 102l2 1l-1 1l-3 0l-1 0l-1 1l-1-1l2-1l2 0l1-1zM141 99l-4 1l0-2l1 0l0-1l1 1l2 0l0 1zM291 82l2 0l1 0l1 0l2 0l0 2l-1 1l0 1l-1 0l-1 1l-1 0l-1 0l-1-2l0-1l-2-2l0-1l2 1zM346 82l0 1l2-1l0 1l0 1l-2 2l-1 1l1 1l-1 0l-2 0l-1 2l-1 2l-1 1l-1 0l-2 0l-1 0l-3-1l1-2l3-2l1 0l1-1l2-1l1-1l1-1l1-1l0-1l2-1l0 1zM349 72l2 2l0-1l1 1l0 1l2 1l1 0l1-1l1 0l0 2l-1 1l-2 0l0 1l0 1l-1 1l-1 2l-2 0l-1 0l1-2l0-1l-2-1l0-1l1 0l0-2l0-1l0-2l-1-1l-2-2l-1-1l1 0l1 1l2 1l0 1zM334 44l-1 1l-1-1l-1-1l-1-1l-2-1l0-1l1 0l1 1l1 1l1 0l1 1l1 1zM357 35l0 1l-1 1l-1-1l0-1l1 0l1 0zM-360 33l-1 1l-2 0l0-1l1 0l1 0l1-1l0 1zM336 33l-1 0l-1-1l2 1zM334 30l1 1l-1 0l-1 0l0-2l1 1zM100 27l0 3l1 0l0 1l-1 1l0-1l-1 0l1 2l0 1l-1 0l0 2l-1 2l-1 3l-1 4l-1 3l-1 2l-1 0l-2 1l-1 0l-2-1l0-1l-1-2l0-1l0-2l0-1l1-1l1-2l0-1l-1-1l0-1l0-2l1-1l0-2l1 0l1 0l1 0l1 0l1-2l1-1l1-1l0-1l1 1l1-2l0-1l0-1l1 1l1 1l0 1zM287 28l1 1l1-1l1 1l1 1l0 1l0 2l0 1l1 0l0 2l0 1l1 1l2 1l1 1l2 1l-1 0l2 2l0 2l1-1l1 1l1 2l1 1l1 1l2 2l0 1l0 1l0 2l1 1l0 2l0 1l-1 2l0 1l0 1l-1 2l-2 1l0 2l-1 1l-1 1l0 1l-1 2l0 1l0 1l-1 1l-2 0l-2 0l-1 1l-1 1l-2-1l-1 0l0-1l-1 0l-2 2l-2-1l-1 0l-1 0l-2-1l-1-1l0-2l-1-1l-1-1l-2 0l1-1l-1-1l-1 1l-1 1l1-2l0-1l1-1l0-1l-2 2l-1 0l-1 2l-2-1l0-1l-1-2l-1 0l1-1l-3-1l-1 0l-2-1l-4 0l-3 1l-2 1l-2-1l-2 1l-2 1l0 1l-1 1l-1 0l-2 0l-1 0l-2 0l-1 0l-1 1l-1 0l-1 0l-1 1l-1 0l-2 0l-2-1l-1-1l0-1l1 0l0-1l1-2l-1-1l-1-2l0-1l0-1l-1-1l0-1l-1-1l0-1l-1-2l0-1l1 1l-1-2l1 1l0 1l0-1l-1-2l0-1l0-1l0-1l1-1l-1-1l1-1l0 1l1-1l2-1l1-1l1-1l1 0l1 0l1 0l2 0l0-1l1 0l1 0l2-1l1-1l0-1l1-1l1 0l0-1l1-2l1 2l1-1l-1-1l1-1l1 1l0-2l1-1l0-1l1 0l0-1l1 1l0-1l1 0l1 0l2 1l1 1l1 0l1 0l0-1l1-2l1 0l-1-1l1-1l1-1l1 1l2-1l0-1l-1 0l1-1l1 1l1 1l2 0l2 0l1 0l1 0l1 1l-1 1l0 1l-1 0l0 1l-1 1l0 1l2 1l1 1l1 0l2 2l1 0l1 1l1 0l2 0l0-1l1-1l0-1l0-2l0-1l0-2l0-1l1-1l-1 0l1-1l0-1l0-1l1-1l1 1l0 2l0 1l1 1l0 1l0 1zM324 21l1 1l-2 0l0-2l1 1zM241 20l0 1l-3-2l2 0l1 0l1 1l-1 0zM322 20l-1 0l-1 0l-1-1l0-1l2 1l1 1zM323 19l0 1l-1-2l-1-1l1 0l1 1l0 1zM249 20l-2 1l0-1l1-1l2-1l0-1l2 0l1 0l1 0l1 0l-1 0l-2 1l-2 1l-1 1zM236 16l1 1l1 0l-2 1l-1 0l-2 0l1-1l1 0l1-1zM246 16l0 1l-3 1l-3 0l0-1l1-1l2 1l1 0l2-1zM320 17l-2-1l-1 0l-1-1l1 0l1 0l1 1l1 1zM315 15l-1-1l-1 0l0-1l1 1l1 1zM217 14l4 0l1-1l3 1l1 1l3 1l2 1l-2 1l-2-1l-2 0l-2 0l-2-1l-2-1l-2 0l0 1l-4-1l0-1l-2 0l1-2l3 0l1 1l1 0l0 1zM269 12l-1 2l0-2l1 0l0-1l0 1zM312 14l-1 0l-1-1l-1-1l0-2l1 1l1 1l1 1l0 1zM304 11l-1 0l0 1l-1 0l-2 1l-1 0l-1-1l-1-1l2 0l1 0l0-1l0 1l2 0l0-1l1 0l0-2l1 0l1 1l0 1l-1 1zM254 7l0 1l-2-1l0-1l2 0l0 1zM261 6l1 2l-2-1l-2 0l-1 0l-1 0l0-1l3 0l2 0zM306 9l0 1l-1-2l-1-1l-1-1l-2-1l1 0l1 1l1 0l1 1l1 1l0 1zM268 2l1 4l2 1l2-2l2-2l2 0l1 1l2 1l2 0l3 2l4 1l2 1l1 1l0 1l3 1l1 1l-2 0l0 2l2 1l1 2l2 0l0 1l1 0l-1 1l3 1l-1 0l-1 0l-2 0l-2-1l-2-1l-1-1l-1-2l-3-1l-1 1l-1 0l0 2l-2 1l-1-1l-2 0l-2-1l-2-1l0 1l-3 0l1-2l1 0l0-3l-1-1l-4-2l-2 0l-3-2l0 1l-1 0l0-1l-2-1l2-1l2 0l-1-1l-3 0l0-1l-2 0l-1-1l3-1l1 0l3 1zM250-3l-1 2l-2 1l-2-1l-3 0l-2 1l0 1l2 2l1-1l4-1l0 1l-1 0l-1 1l-2 1l2 2l0 1l1 2l0 2l-1 0l-1 0l1-2l-2 1l0-1l0-1l-1-1l0-2l-1 1l0 2l0 3l-1 0l-1 0l0-2l0-2l-1 0l0-1l0-2l1-1l1-3l0-1l2-2l1 1l3 0l2 0l2-1zM257-2l0 1l-1 0l0 2l1 1l-1 0l-1-1l0-3l0-2l1 0l0 1l1 0l0 1zM212 12l-3 0l-1-2l-3-2l-1-1l-1-1l-1-2l-2-3l-1-1l-1-2l-1-2l-2-1l-1-2l-1-1l-2-2l0-1l1 0l3 1l2 1l1 2l1 1l2 2l2 0l2 1l1 2l2 1l-1 1l1 1l1 0l0 2l1 1l1 0l1 1l0 3l0 3zM236-4l2 2l-2 0l-1 2l0 2l-2 1l0 2l-1 3l0-1l-2 1l-1-1l-1 0l-1-1l-3 1l-1-1l-1 0l-2 0l0-3l-1 0l-1-2l0-2l0-2l1-1l2 1l1-1l1-1l1-1l2 0l1-2l1-1l1-1l2-1l1-1l1-2l1 0l1 1l0 1l2 1l1 0l0 1l-1 0l0 1l-1 1l-1 2l1 1l0 1zM253-17l0 1l0 2l-1 1l0-2l-1 1l0 2l0 1l-3-1l0-2l0-1l-1-1l0 1l-1 0l-2 1l1-2l1-1l1 0l1 1l1-1l1-1l1 0l0-2l1 1l1 1l0 1zM162-12l-1 0l-1-2l-1-2l1-4l2 1l1 2l1 2l-1 2l-1 1zM-122-20l-2 0l1-1l0-1l1 0l0 2zM248-21l-1 1l0 1l-1 1l-1-1l0-1l1-1l0-1l1 0l0 1l1-1l0 1zM237-19l-3 2l1-1l2-1l1-2l1-2l0 2l-1 1l-1 1zM244-24l1 1l1 0l0 1l-1 1l-1 0l0-1l0-1l0-1zM251-24l1 2l-2-1l0 1l1 1l-1 1l0-2l-1 0l0-1l1 0l0-1l-1-1l1 0l1 1zM243-26l0 2l-1-1l-1-2l1 0l1 1zM243-37l1 1l0-1l1 1l-1 0l1 2l0 1l-2 1l0 2l0 1l2 1l0-1l3 1l0 2l0 1l-1-1l-1-1l-1 1l-1-2l-2 1l-1-1l0-1l1 0l-1-1l0 1l-1-1l0-1l0-2l1 1l0-3l0-2l2 0zM-131-36l-1 0l-1 0l-1 0l0-1l1 0l1 0l1 1zM-154-36l0 1l-2-1l-1 0l1-1l1 0l1 0l1 1l1 0l-2 0zM-145-40l2 1l0-1l1 0l2 1l2 0l-1 1l1 0l1 1l0 1l-1-1l-1 0l-1 0l0 1l-1 0l0-1l-1 0l-1 2l0-1l-2 0l-1 0l-1 0l-1 0l-1-1l2 0l2 0l-1-1l0-1l-1 0l1-1l1 0zM221-37l-2 1l-2-1l0-2l1-1l2 0l2 0l0 1l-1 0l0 2zM-311-38l-1 0l0-1l0-1l0-1l0 1l1 0l1 0l0 1l0 1l-1 0zM-312-41l-1 0l0-1l1 0l0 1zM-315-43l-1 0l-1 0l1 0l1 0zM-159-46l0 1l2 0l1 0l2 2l1 1l1 0l1 0l0 1l1 0l2 0l-1 1l-1 0l-1 0l-2 0l-3 0l2-1l-1 0l-1 0l-1-1l0-1l-2 0l-1-1l-1 0l-3 0l0-1l-2 0l-1 1l-1 0l-1 0l-1 0l1 0l1-1l0-1l1 0l2 0l2 0l2 0l2 0zM-155-48l-1 1l0-2l-1 0l1-1l1 1l0 1zM242-46l-1 2l-1-2l0-1l1-2l2-2l1 1l0 1l-2 3zM-156-53l-2 0l0-1l1 0l1 0l0 1zM-154-53l0 1l-1 0l0-1l-1-1l2 1zM269-68l1 0l-2 2l0-1l-1 0l-1 2l-1-1l0-1l1-1l1 0l1-1l1 1zM69-71l-1 1l-2 1l-1 0l0-1l1 0l0-1l1 0l2 0zM47-71l1 0l2 0l2 0l-1 1l2-1l-1 1l-3 0l-2-1zM31-76l-1 1l1 1l-1 1l-1-1l-1 0l-3-1l0-1l2 0l3 0l1 0zM18-82l2 1l-1 3l-1 0l-1 0l0-3l-1-1l1 0l1 0zM282-74l-1 1l1 1l-1 2l-3 1l-4 0l-2 2l-2-1l0-1l-3 0l-3 1l-2 0l2 2l-1 3l-2 1l-1-1l1-2l-1 0l-1-2l2 0l1-1l2-2l1-1l4 0l2 0l2-4l2 1l3-2l1 0l1-3l0-2l1-1l2-1l1 3l0 2l-2 2l0 2zM19-84l-1 1l-1-2l2-1l0 2zM288-88l1 0l2-1l0 2l-3 1l-2 2l-3-1l-1 2l-2 0l0-2l1-2l2 0l0-3l1-1l2 2l2 1zM-127-93l1 0l2 0l-1 1l-1 0l-2-1l-1 0l1-1l1 1zM-124-98l-1 0l-2-1l-2-1l1 0l2 1l2 0l0 1zM-247-97l-1 0l-3-1l-1 0l-2-1l0-1l-2 0l-1-1l0-1l2 1l2 0l1 0l1 1l1 1l2 1l1 1zM-112-101l-2 1l2 0l1 0l-1 1l2 0l1 0l2 1l-1 1l2 0l0 1l1 1l-1 2l-1 0l-1-1l0-1l0-1l-3 2l-1 0l1-1l-2 0l-2 0l-4 0l0-1l1-1l1-1l2-3l2-2l1 0l1 0l-1 2zM-265-108l2 0l-1 2l2 2l-1 0l-1-1l-1-1l-1-1l0-1l1 0zM287-101l2 3l-3-1l-1 3l2 2l0 2l-2-1l-1 1l0-2l0-2l0-2l0-1l0-3l-1-2l0-3l2-1l-1 0l1-1l1 2l1 2l-1 1l1 3zM-14-105l-3 2l-3-1l2-2l-1-2l2-1l2-1l2 0l2 1l-1 1l0 2l-2 1zM25-111l-1 1l-2-1l0-1l3 0l0 1zM-306-114l-2 1l-1-1l0-1l1-1l2 0l1 0l1 1l-2 1zM-6-117l-2 2l2 0l2 0l0 1l-2 2l2 0l2 3l1 0l1 2l1 1l2 1l0 1l-1 0l1 1l-2 1l-3 0l-3 1l-1 0l-1 1l-2-1l-1 1l-2 0l3-2l2-1l-3 0l-1-1l3-1l-2-1l1-1l3 0l0-1l-1-1l-3-1l1-1l-1-1l-1 1l0-2l-1-1l0-2l2-1l2 0l2 0zM-331-120l-1 0l-2 0l-1 0l2-1l2 0l0 1zM-159-124l0 1l-1 0l-1-1l1-1l1 0l0 1zM-164-125l-2 1l-2 0l0-1l2-1l2 0l0 1zM-343-128l1 1l1 0l2 0l2 0l-1 1l-1 0l-2 0l0-1l-2 0l-1 0l1-1zM-170-131l0 1l1-1l1 1l2 0l3 1l0 1l1 0l2 1l-2 0l-3 0l-1-1l-2 1l-3 1l-1-1l-2 0l1-1l1-2l0-1l2 0zM-29-133l0 1l2 2l-3 1l-6 2l-1 0l-3 0l-6-1l2-1l-4-1l4 0l0-1l-5 0l2-2l3 0l3 2l3-2l2 1l4-1l3 0zM-152-134l-2 0l0-1l0-1l2-1l2 1l0 1l-2 1zM-360-138l5 2l5 2l0 1l1 0l0-1l5 0l4 2l-2 1l-3 0l0 2l-1 0l-2 0l-1 0l-3-1l0-1l-2 0l-3 0l-1 0l1-1l-3 0l1 1l-1 1l-3 1l-2 0l2 1l1 1l1 1l0 1l-1 0l-3 0l-6 1l-2 1l-3 1l-3 1l0 1l-3-1l-5 1l-1 0l-2 1l-3-1l-1 2l-2 2l2 1l0 3l-2 0l-1 1l1 1l-3 1l-1 3l-3 0l-1 2l-2 2l-1-1l-1-3l-1-5l1-3l2-1l0-1l3 0l3-3l4-2l3-1l2-3l-2 0l-2 2l-5 2l-1-3l-6 1l-5 3l2 2l-4 0l-3 0l0-1l-3 0l-3 1l-6-1l-7 1l-6 4l-8 5l3 0l1 1l2 0l2-1l2 1l3 2l0 2l-2 2l0 2l-1 3l-3 3l-1 1l-2 3l-3 2l-1 1l-3 1l-1 0l-1-1l-3 2l0 1l-1-1l-1 1l-1 1l0 1l-1 1l-1 1l-1 0l-1 0l0 1l0 1l1 0l1 1l1 2l1 1l0 3l-1 1l-2 0l-1 1l-2 0l0-1l0-1l-1-2l2-1l-2-1l-1-1l0 1l-1-1l-1 0l1-1l0-1l1-1l-2 0l0-1l-3 1l-2 1l-2 0l1-1l0-1l1-1l-1-1l-1 1l-3 1l-1 1l-2 1l-1 1l1 1l2 0l0 1l1 1l3-2l1 1l2 0l0 1l-3 1l-1 1l-2 1l-1 1l2 1l1 2l1 2l2 2l0 1l-1 1l0 1l1 0l0 2l-1 2l-1 0l-1 2l-2 3l-2 2l-2 2l-3 1l-2 1l-2 1l0-1l-2 1l-2 1l-2 0l-1 2l-1 0l-1-1l1-1l-3 0l-1 0l-3 2l-1 1l-1 2l2 2l2 3l2 1l1 1l1 4l-1 4l-1 1l-3 1l-1 2l-3 2l0-1l0-2l-1-1l-2 0l-1-1l-1-2l-2-1l-1 0l0-2l-2 0l0 2l-1 3l-1 2l0 2l2 0l1 1l0 2l1 1l1 1l1 1l1 0l1 1l1 1l0 2l0 1l0 1l1 1l0 2l-1 1l-2-2l-2-2l0-1l-2-1l0-2l-1-1l1-1l-1-1l-1-1l0-1l-1-1l-1-1l0 1l-1-1l1-1l0-2l0-1l1-2l-1-1l0-2l-1-1l0-3l-1-2l-1-2l-1 1l-2 2l-1-1l-2 0l1-3l0-1l-2-3l-1-1l-1-1l-1-1l0-1l0-1l-1-2l-2 0l0 1l0 1l-1 0l-1 0l-1 0l0 1l-2 0l-2 0l0 2l-1 1l-3 1l-2 2l-2 2l-2 1l0 1l-1 0l-1 1l-1 0l-1 2l0 2l1 2l-1 2l0 3l-1 0l-1 2l0 1l-1 0l-1 1l-1 1l-2-2l-1-3l-1-2l0-1l-1-1l-1-3l0-1l-2-3l-1-4l0-2l0-3l-1-2l-3 1l-1 0l-3-2l1-1l0-1l-3-1l-1-1l-1-1l-1-2l-4 1l-3 0l-3 0l-4-1l-2 0l-2 0l-1-3l-1 0l-2 0l-2 1l-2-1l-2-1l-2-1l-1-2l-2-2l-1 0l-1-1l-1 1l-1 0l0 1l1 2l1 2l1 0l0 1l1 1l0 1l0 1l1 0l0 1l1 0l-1-1l1-1l1 0l0 2l0 1l0 1l1-1l0 1l1 0l2 0l1 0l1-2l2-1l1-1l1-1l0 1l0 1l0 1l1 2l1 0l1 1l1 0l1 1l1 1l1 0l-1 2l-1 1l-1 1l-1 0l0 1l-1 1l1 1l-1 0l-1 0l-1 1l0 1l-2 0l0 1l0 1l-1 0l-2 0l-1 1l-1 0l-1 0l-1 1l0 1l-2 1l-3 1l-2 1l-1 0l-1 1l-2 0l-1 0l-1 0l0 1l-1 0l0 1l-1 0l-1 0l-1 0l-1-1l1-2l-1 0l0-2l-1 0l1-1l-1 0l1-1l0-1l-1-1l0-1l-1-1l-2-1l0-2l-2-1l0-1l-2-2l0-1l0-1l-1-2l-1-1l-1-1l-1-1l0-1l-1-1l0-1l-2-2l-1-1l-1 0l1-1l0-1l0-1l-1 1l0 1l-1 1l0 1l-1-1l-1-1l-1-3l0 3l2 2l1 3l1 1l1 1l1 2l0 2l2 2l1 0l0 2l0 2l1 3l1 0l1 1l1 2l1 2l1 1l2 2l1 1l2 1l0 1l1 1l1 0l0 1l-2 1l1 0l1 0l0 1l1 1l1 0l2 0l2-1l2 0l1 0l1-1l1 0l1 0l2 0l0-1l1 0l0 1l0 1l0 1l-1 3l-1 2l-1 2l-2 3l-2 3l-2 2l-2 2l-3 2l-2 1l-2 3l0 1l-1 0l-1 1l-1 1l-1 2l-1 2l-1 0l-1 3l1 1l1 1l-1 1l1 1l-1 1l1 1l1 2l1 1l0 1l0 2l0 1l0 3l1 1l-1 2l-1 1l-1 1l-2 1l-2 1l-2 2l-1 1l-2 1l0 1l-1 1l1 2l1 1l0 2l0 1l0 1l-1 1l-2 1l-2 1l-1 0l0 1l1 0l0 1l-1 2l0 2l-1 1l-1 1l-1 1l-1 1l-1 1l-2 2l-2 2l-1 0l-2 1l-1 0l0 1l-2 0l-1 0l-2 0l-1 0l-1 0l-2 1l-2 0l-1 1l-1 0l-1-1l-1-1l-1 0l1-1l-1-2l0-2l-1-2l-1-1l-1-3l-2-1l-1-2l0-2l-1-1l0-3l0-3l0-1l-1-1l-1-1l-1-3l-1-1l-1-2l-1-1l0-2l1-1l0-2l0-1l1-2l0-1l2-1l0-1l0-1l0-2l-1-1l0-2l0-1l0-2l-1-1l-1-1l1-1l-1 0l0-2l-2-2l-2-2l-1-2l-1-2l0-1l1-2l0-1l0-3l1-1l-1-1l-1-1l-1-1l0-1l-2 1l-1 0l-1 1l-1-1l-1-1l-1-1l-1-2l-2 0l-2 0l-1 1l-2 0l-3 1l-1 1l-2 1l-2-1l-1 0l-1 0l-1 0l-3 0l-1 1l-2 0l-1 0l-2-1l-2-1l-2-1l-1-2l-2-1l-1-1l0-2l-1-1l-1-1l-1 0l0-1l-1-1l-1-1l-1 0l-1-1l0-1l-1-1l1-1l-1-2l-1 0l1-1l1-1l0-1l0-1l0-1l1-2l-1-2l0-1l0-1l0-1l-1-1l0-1l0-1l1 0l0-1l0-1l1-1l1-2l1 0l0-1l0-1l1-2l1 0l2-2l1-1l2 0l1-2l1 0l2-2l-1-2l1-2l0-1l2-1l2-1l1-1l2-2l0-2l2 0l1 1l2 0l2 1l1 0l2-1l2-1l1-1l2 0l3-1l4 0l1 1l2-1l2 0l2 0l2-1l1 1l0 1l2-1l-1 1l0 1l1 1l0 1l-2 1l1 1l1 0l0 1l1 1l2 0l1 0l2 1l2 0l1 2l2 1l3 0l2 1l1 0l1-1l0-2l2-1l1-1l3 1l0 1l1 0l1 0l2 0l0 1l3 0l2 0l2 1l1 0l1 0l1-1l2 0l1 0l1 1l0-1l2 1l2 0l1 0l0-1l1-1l0-2l1-2l1-1l0-2l0-1l0-1l-1 0l-2-1l-1 2l-3 0l-2-1l-2 0l-2 1l-2-1l-2 0l-1-2l-1-1l1-2l-2-1l3-2l3 0l0-1l4 0l3-1l2-1l3 0l4 1l3 1l2 0l2 0l2-1l0-1l0-1l-1-1l-1 0l-1-1l-3-2l-2 0l-2-1l2-1l1-1l-1-1l3-1l0-1l-2 1l-1 0l-1 1l-2 0l-2 0l0 2l1 0l2 0l0 1l-3 0l-2 1l-1 0l0-1l-2-1l2-1l-4-1l-2 0l0 1l-2 1l0 1l-1 0l-1 3l-1 0l-1 2l1 1l0 1l2 0l0 1l-3 0l-1 1l-1 1l-1-1l0-1l-1 0l-1 0l-3 1l2 1l-1 0l-1 0l-1-1l-1 0l1 2l1 1l-1 0l1 1l1 1l0 1l-2-1l1 1l-1 0l0 2l-1 0l-2-1l0-1l-1-2l-1-1l-1-1l0-1l-1-1l0-2l0-1l-1 0l0-1l-1 0l-2-1l-1 0l-2-1l-2-1l1-1l-1 0l0-1l-1 0l-1 0l-1 0l0-1l1 0l-2 0l-1 0l0 1l0 1l0 1l2 1l1 1l2 2l2 0l0 1l2 1l1 0l2 1l0 1l-2-1l-1 0l-1 1l1 1l0 1l-1 0l-1 2l-1 0l1-2l-1-1l0-1l-1 0l-1-1l-1-1l-1 0l-1-1l-2 0l-2-2l-1-1l-1-2l-1 0l-1-1l-1 1l-1 0l-1 1l-2 1l-4-1l-3 1l0 1l0 1l-2 2l-2 0l-1 1l-1 1l-1 1l1 2l-1 0l0 2l-2 0l-1 2l-3 0l-2 0l-1 0l-1 1l-1 0l0-1l-1-1l-2 0l-1 0l-1 0l-1 0l1-1l-1-2l-1 0l0-2l1-1l0-2l0-1l0-1l0-1l-1-1l3-1l2 0l3 0l2 0l2 0l3 0l1-1l1-4l-2-2l-2-1l-3-1l0-1l2-1l4 1l-1-3l2 1l5-1l0-2l2 0l2-1l1 0l1-3l3-1l2 0l2 0l2-1l-1-1l0-1l-1-1l0-2l1-1l2 0l1-1l1 0l0 1l0 1l1 0l-1 1l-2 1l1 1l0 1l2 0l0 1l2 0l1-1l2 1l1 0l2 0l3-1l2-1l2 1l2 0l1-1l3 0l-1-2l0-2l1-1l2-1l2 2l1 0l1-2l0-1l-1 0l-1 0l0-1l2-1l3 0l2 0l2 0l2-1l-2-1l-3 0l-4 1l-3 0l-1-1l-2 0l0-2l-1-2l1-1l2-2l4-2l2 0l0-1l-3-1l-4 1l-2 1l1 1l-3 2l-4 2l-2 2l2 2l2 1l-2 2l-2 1l-1 3l-1 2l-3 0l-1 1l-2 0l-1-2l-1-2l-2-3l-1-1l-4 2l-3 1l-3-1l0-2l-1-5l2-1l5-2l4-2l4-3l5-4l3-1l5-3l5-1l3 1l3-2l4 0l3 0l7 1l-3 1l2 1l2-1l4 1l5 1l8 2l1 1l0 1l-2 1l-3 1l-9-2l-2 1l4 1l0 3l2 1l2 0l0-1l-1-1l1 0l5 1l2-1l-1-1l4-2l2 0l2 1l1-2l-2-1l1-1l-1-1l6 1l1 1l-3 0l0 1l2 1l3-1l0-1l4-1l7-2l2 0l-2 2l2 0l2-1l4 0l3-1l2 1l2-1l-2-1l1-1l6 1l3 1l7 2l1-1l-2-1l0-1l-2 0l1-1l-2-1l0-1l4-2l1-2l2 0l5 0l1 2l-2 1l1 1l1 1l-1 3l2 1l-1 2l-3 2l2 1l1-1l2-1l0-1l2-1l-1-1l1-1l-2 0l-1-1l2-2l-3-2l4-1l-1-2l1 0l1 1l0 2l2 1l-1-2l3-1l4 0l4 2l-2-2l0-2l4-1l4 0l5 0l-2-1l2-1l3 0l4-1l5-1l6 0l1 0l5-1l4 0l0-1l2-1l5 0l3 0l-3 1l5 0l0 1l2 0l6 0l5 1l1 0l0 1l-2 1l-6 1l-1 1l2 0l3 0l2 0l1 1l1 0l3-1l7 1l0 1l8 0l1-1l4 0l3 0l3 1l1 1l-1 1l2 2l4 0l2-2l3 1l3 0l4 0l1 0l4 0l-2-2l3-1l18 2l2 1l5 1l8 0l4 0l2 1l-1 2l3 0l3 0l3 0l4 0l4 0l3 2l3-1l-2-1l1-1l6 0l4 0l6 1l3 1zM-191-138l-2 0l-2 0l-2 0l-3-1l2 0l2-1l2 0l1 1l2 1zM-360-143l0 1l-2 0l-1 0l3-1zM-360-143l2 0l3 0l0 1l-2 0l-3 0l0-1zM-181-139l0 2l3-2l2 2l-1 1l2 2l2-2l2-2l0-2l3 0l3 1l2 1l1 1l-2 1l1 1l0 1l-4 1l-2 0l-3 0l0 1l-2 2l-1 0l-2 2l-3 0l-1 1l-1 1l-2 0l-2 2l-2 2l-1 2l0 2l3 0l0 2l1 2l3-1l4 1l2 1l1 1l3 1l2 0l3 1l2 0l0 1l1 2l1 3l3 2l2-1l1-2l-1-3l-2-1l4-1l2-2l1-1l0-1l-2-2l-2-2l2-2l-1-2l0-3l1 0l4 0l2 1l1-1l2 1l3 1l0 1l4 0l0 2l0 2l2 0l2 2l3-2l2-2l1-1l1 2l3 3l2 2l-1 1l3 1l2 2l3 0l1 1l1 1l2 1l1 3l-2 0l-1 1l-4 1l-2 2l-3 0l-5-1l-3 0l-2 1l-1 1l-3 1l-3 3l-2 1l1 0l4-3l4-1l3 0l2 1l-2 1l0 2l1 2l3 1l3-1l2-2l0 1l1 1l-2 1l-5 2l-1 0l-3 2l-1 0l0-2l3-2l-3 0l-2 1l-2 1l-2 1l-2 1l-1 1l-1 0l0 1l1 1l1 0l0 1l-1 0l-1 0l-2 0l-1 0l-1 1l-1 0l3 0l-3 1l-1 0l0-1l-1 1l1 0l0 2l-2 1l-1-1l0 1l1 0l0 1l-1 1l-1 2l0-1l1-1l-1-1l-1-1l0 1l0 1l-1 0l1 0l0 2l1 0l0 1l1 2l-2 1l-2 1l-1 1l-1 0l-1 1l0 1l-3 1l-1 1l-1 1l0 2l0 1l1 2l1 1l0 1l1 2l0 2l-1 2l-1 0l-1-1l0-1l-1-1l-1-2l-1-1l1-1l-1-1l-1-2l-1 0l-2 1l-1 0l-1-1l-1-1l-2 0l-2 0l-1 0l-1 1l0 1l1 0l-1 1l-1-1l0 1l-2 0l-1-1l-2 0l-1-1l-2 1l-1 0l-2 2l-2 0l-1 1l-1 1l0 2l0 1l1 0l-1 2l0 1l-1 3l0 1l1 1l0 1l1 2l1 1l0 1l1 1l2 1l1 1l2-1l1 0l2 0l1-1l1-1l1-1l0-1l0-1l2-1l2 0l2 0l1 0l0 1l-1 1l0 2l0 1l-1 1l-1 0l1 0l0 1l-1 1l1 0l-1 1l1 0l-1 1l0 1l-1 0l1 1l0-1l1 1l0-1l1 0l1 0l1 0l1 0l1 0l1 0l1 0l1 1l1 0l1 1l-1 1l1 0l-1 1l0 1l0 1l0 1l0 1l0 1l-1 0l0 1l1 0l0 1l1 1l1 1l1 1l1 0l1 0l1 0l1-1l1 0l1 0l1 0l1 1l1 0l0 1l1 0l2-2l1 0l0-1l0-1l1-1l1 0l1-1l1 1l2-1l1-1l0-1l1 0l1 1l-1 0l0 1l-1 0l1 1l0 1l-1 1l1 2l1-2l-1 0l0-2l3-1l-1-1l1 0l1 1l1 0l2 1l0 1l1 0l3 0l1 1l1 0l1-1l3 0l2 0l-1 0l0 1l2 0l1 1l1 2l1 0l2 1l1 1l0 1l1 0l1 1l1 1l2 0l2 0l2 0l1 1l1 0l2 2l1 1l1 1l1 3l1 1l0 1l-1 2l4 0l0 2l1-1l3 1l3 1l1 1l0 1l2 0l4 1l3 0l3 1l3 3l1 0l2 0l1 1l0 2l1 2l-1 3l-1 1l-3 3l-1 2l-2 2l-1 2l0 3l0 3l-1 2l0 1l-1 2l-2 3l0 2l-2 1l0 1l-2 0l-3 1l-2 1l-2 0l-2 2l-2 2l0 1l0 1l0 2l-1 1l-1 1l-2 4l-2 2l-2 0l0 2l-2 2l-1 1l-2 1l-1 0l-1 0l-2-1l-2 0l-1-1l0 1l3 2l-1 1l2 1l-1 1l-1 2l-3 1l-4 1l-3 0l1 1l-1 1l1 1l-1 1l-3 0l-1 0l-1 0l0 2l1 1l1-1l1 1l-2 1l-1 1l-1 2l0 1l-2 0l-2 1l0 2l2 1l2 0l-1 2l-2 1l-2 3l-1 1l-1 0l0 3l2 1l-1 0l-2 0l-1 0l-2 1l0 2l-1 0l-2-1l-2-1l-3-1l-1-2l1-1l-1-1l0-4l1-2l2-1l-3-1l2-1l0-4l3 1l1-4l-2-1l0 3l-2-1l1-2l1-4l1-1l-1-2l0-3l1 0l1-3l1-3l1-3l0-3l0-2l0-2l1-3l1-4l0-4l1-4l0-3l-1-3l-2-1l0-1l-4-2l-3-2l-2-2l-1-1l0-1l-1-3l-2-3l-2-4l-1-1l-1-2l-1-1l-2-1l1-1l-1-2l1-1l1-1l1-2l0-1l-1 1l-1-1l0-2l1 0l0-1l1-2l0-1l1 0l1-1l1-1l0-1l1 0l1-2l1-1l-1 0l0-1l0-2l0-1l0-1l-1-1l0-1l-1-1l1-1l-1 0l-1-1l-1 0l-1 1l-1 0l0 1l1 1l-1 0l-1 1l0-2l0 1l-1 0l0-1l-1 0l-1-1l-1 0l0 1l-1-1l0-1l-1-1l-1 0l0-1l-1 0l0 1l-1-1l-1 0l0-1l1-1l-1 0l1 0l-1-1l-1-1l-1-1l-1-1l0-1l-1 0l0 1l-1 0l-1-1l-1 0l-1 0l-1-1l-1 0l-1 0l-1-1l-3-2l-1-1l-1 0l-2 0l-1 0l-1 1l-2-1l-1 0l-2-1l-1 0l-3-1l-1-1l-1-1l-1 0l-2-1l-1 0l-2-2l-1-1l0-1l0-1l0-1l0-1l0-1l-1-1l-2-2l-2-1l-1-1l-2-1l0-1l0-1l-1 0l-1-1l0-2l-1 0l-2-1l0-1l-1-1l-1-1l0-2l-2-1l-2-1l0 1l0 1l1 2l2 2l1 1l0 1l1 1l1 1l1 1l0 2l1 0l1 1l0 1l1 0l0 1l1 1l0 1l-1 0l-1-1l-1-1l-1-1l-1 0l0-2l-1-1l-1-1l-1-1l0 1l-1-1l-1 0l-1-1l0-1l1 1l1-1l0-1l-2-2l-1 0l-1-1l-1-2l0-1l-1-2l-1-1l-1-1l-1 0l0-1l-1 0l-1-1l-2 0l0-1l-2-2l-2-3l0-1l-1 0l-1-2l-1-2l-1-1l1-1l0-2l-1-2l1-1l0-4l0-3l-1-1l0-1l0-1l3 1l1 2l0-1l0-1l-1-2l-4-2l-1-1l-4-1l-1-1l0-2l-2-1l-1-1l-2-2l0-1l-1 0l-2-1l0-2l-3-1l-1-2l-2 0l-3 0l-3-1l-4-2l-2 0l-3-1l-3 0l-4-1l-2-1l-2 1l0 1l-1 0l-2 1l-2 0l-2 1l-1-1l1-2l2-1l0-1l-3 2l-1 1l-3 1l1 1l-1 2l-3 1l-2 0l0 1l-3 1l-1 1l-2 1l-2 0l-1 0l-2 1l-2 1l-4 0l2-1l2-1l2-1l3 0l1-1l3-1l2-1l0-2l1-1l-2 1l-1-1l-1 1l-1-1l-1 1l-1-1l-2 1l-1 0l0-2l-1-1l-3 0l-1-1l-2 0l0-1l-1-1l1-1l1-1l1-1l1 0l2 0l1-1l2 0l1-1l-1-1l1-1l-1 0l-2 1l-1 0l-1 0l-3 0l-3 0l-1-1l-2-1l3-1l4-1l2 0l-1 1l5 0l-2-1l-2-1l-2-1l-2-1l-3-1l2-1l3 0l3-1l0-1l2-1l2 0l4-1l2 0l3-1l3 1l1 1l1-1l4 0l-1 1l4 0l2 0l4 1l4 0l1 0l3 0l3 0l2 1l4 0l3 1l2 0l2-1l2 0l3 0l3-1l3 0l2 0l1 0l1-1l1 0l3 2l3-1l0 1l3 0l1-1l2 0l3 1l5 1l3 0l2 0l2 1l-3 1l4 1l5-1l2 0l2 1l2-1l-2-1l2 0l2 0l2-1l1 1l2 1l3 0l3 1l3-1l3 0l0-1l2 0l3 1l0 1l1-1l2 0l1-2l-3-1l-2-1l0-2l3-2l2 0l2 1l3 3l-2 1l4 0zM-228-146l-1 1l4-1l3 1l2-1l2 1l2 2l1-1l-2-2l2 0l2 0l2 1l1 2l1 1l3 1l4 1l0 1l-3 0l1 1l-1 0l-3 0l-4 0l-2 0l-4 0l-6 1l-3 0l-1-1l-2-1l-2 1l-3-2l2 0l3 0l3 0l2-1l-4 0l-4 0l-3 0l-1-1l5-1l-3 0l-4 0l2-2l1 0l6-2l2 1zM-209-147l-2 1l-3-1l1 0l2 0l2 0zM-153-146l-2 0l-2 0l-2 1l-1-1l-2-1l1-1l5 1l3 1zM-173-146l1 1l2-2l5-1l4 3l-1 1l4-1l2-1l5 2l3 0l0 1l4 0l2 1l4 1l2 1l2 2l-4 1l5 1l3 0l3 2l3 0l0 2l-4 2l-2-1l-3-2l-3 0l0 2l2 1l3 1l2 2l-1 2l-3-1l-5-1l3 1l2 1l1 1l-6-1l-4-1l-2-1l-3-1l-3-1l-5 1l-2-1l1-2l4 0l4 0l-1-1l1-1l3-2l-1 0l-1-1l-3-1l-4-1l2 0l-3-2l-1 0l-2 0l-1 0l-4 1l-7-1l-4-1l-3 0l-2-1l2 0l-3 0l0-2l1-2l2-1l5-1l-1 2zM-201-148l3 1l3-1l1 1l-2 1l3 1l0 2l-4 0l-2 0l-1 0l-5-2l0-1l4 1l-2-2l2-1zM287-146l-3 0l-4-1l2-1l2 0l3 1l0 1zM-186-146l-3 2l-2 0l-1-2l0-1l1-1l2 0l4 0l4 0l-3 2l-2 0zM-241-143l-5 1l-1-1l-5-1l1 0l1-2l2-1l-2-2l7 0l3 1l5 0l2 0l2 1l-3 1l-4 1l-3 1l0 1zM301-150l-2 1l-3-1l-4 0l1-1l3 0l5 1zM-187-150l-1 1l-3 0l-3-1l1-1l3 0l2 0l1 1zM290-151l-1 1l-8 0l-3 1l-4-2l1-1l3 0l5 0l7 1zM-197-153l2 0l0 2l-1 1l-4 0l-2 0l0-1l-3 0l0-2l2 0l3 0l3 0zM-216-152l2 0l2 0l1 1l-2 1l-6 0l-5 1l-3 0l-1 0l4-1l-9 0l-2 0l2-2l2-1l6 1l3 1l4 0l-3-2l2-1l2 1l1 1zM115-141l-1 0l-7-1l-4-1l0-1l2 0l0-2l4-1l-2-1l5-1l-1-1l5-1l6-2l7 0l3-1l4 0l2 1l-2 1l-7 1l-6 0l-6 2l-3 2l-3 2l0 2l4 2zM-189-154l2 0l4 0l2 1l-1 1l2 0l2 1l2 0l3 0l3 0l4-1l4 1l2 0l0 1l-1 1l-3 0l-2 0l-6 0l-4 0l-4 0l-5-1l-1-1l0-1l-2-1l-4 0l-2-1l1 0l4 0zM-232-155l-1 1l-1 1l-2 0l-4 1l-3 0l-3 0l4-2l4-1l3 0l3 0zM-188-155l-1 0l-3 0l-1-1l4 0l2 1l-1 0zM-220-155l-4 0l-3 0l2-1l2 0l3 0l0 1zM49-156l-4 1l-4 0l2-1l-1-1l4 0l1 1l2 0zM-219-157l-3 0l-3 0l2-1l1 0l3 1zM-192-156l-3 0l-1 0l-1-1l0-1l2 0l1 0l3 1l-1 1zM-200-157l1 1l-4 0l-3-1l-4 0l2 0l-3-1l0-1l4 1l5 0l2 1zM210-157l-11 1l4-2l1-1l2 0l5 2l-1 0zM37-159l6 1l-5 1l-1 1l-2 1l-1 1l-2 0l-4-1l1 0l-3-1l-4-2l-1-1l5-1l1 1l3 0l1-1l3 0l3 1zM51-161l4 1l-3 1l-6 0l-6 0l0-1l-3 0l-2-1l6 0l3 0l2 0l5 0zM102-161l-2 0l-2 0l0 1l-3 0l-2 0l1-1l-4 0l4-1l3 0l0 1l1-1l2 0l3 1l-1 0zM200-158l-4 0l-6 0l-3-1l-2-1l-3-1l6-1l4-1l4 2l4 1l0 2zM-174-159l2 0l-2 1l-4 1l-4 1l-4-1l-2-1l2-1l-4 0l-2 0l-1-1l1-1l1-1l2 0l4-1l3 2l3 0l3 0l2 2zM-137-166l5 0l5 0l3 1l-5 1l-5 1l-1 0l4 0l-5 1l-3 1l-3 1l-4 1l-2 0l-6 0l3 1l-1 0l1 1l-2 1l-3 0l-1 1l-3 1l1 0l3 0l-5 2l-5-1l-6 0l-3 0l-4 0l0-1l3 0l-1-2l2 0l5 1l-3-1l-3-1l2-1l3 0l1-1l-3 0l-1-2l6 1l1 0l3-1l-4 0l-7 0l-4-1l-1-1l-3 0l0-1l3 0l2 0l4-1l3 0l2 0l3 0l1-1l3 0l3 0l6 0l2 0l5 0l5 0l4 0zM-54-167l12 2l-3 0l-8 0l-11 1l1 0l7 0l6 0l4 0l2 1l-2 1l5-1l9-1l6 1l2 0l-9 2l-1 0l-6 1l5 0l-3 1l-1 1l0 3l2 1l-3 0l-3 1l3 1l1 2l-2 0l2 1l-4 1l2 0l-1 1l-2 0l-3 0l2 2l0 1l-4-1l-1 0l3 1l3 1l0 2l-3 0l-2-1l-2-1l1 1l-3 2l6 0l2 0l-5 1l-5 2l-6 1l-3 0l-2 1l-2 2l-5 1l-1 0l-3 1l-3 0l-1 1l0 2l-1 1l-4 2l1 1l-1 2l-1 2l-3 0l-3-2l-4 0l-1-1l-2-2l-3-2l-1-2l-1-1l-2-2l0-2l-1 0l2-3l3 0l1-1l0-2l-2 1l-1 0l-2 0l-2 0l-1-2l1-1l2 0l4 1l-3-1l-2-1l-2 0l-2 0l3-2l-2-1l-1-1l-3-2l-2-1l0-1l-6-1l-4 0l-5 0l-5 0l-2-1l-4-1l5-1l4 0l-8 0l-5-1l1-1l7-1l8-1l0-1l-5 0l2-1l7-1l3-1l-1-1l4 0l7 0l6 0l2 0l5-1l5 1l3 0l4 1l-5-1l0-1l7-1l7 0l3-1l7 0l16 0z";
+var HQ=["Stork HQ, Alsace",48.3,7.5];
+var CITIES=[["Atlanta",33.75,-84.39],["Austin",30.27,-97.74],["Boston",42.36,-71.06],["Charleston",32.78,-79.93],["Chicago",41.88,-87.63],["Dallas",32.78,-96.8],["Denver",39.74,-104.99],["Honolulu",21.31,-157.86],["Houston",29.76,-95.37],["Los Angeles",34.05,-118.24],["Miami",25.76,-80.19],["Minneapolis",44.98,-93.27],["Nashville",36.16,-86.78],["New Jersey",40.35,-74.65],["New York",40.71,-74.01],["Philadelphia",39.95,-75.17],["Phoenix",33.45,-112.07],["Portland",45.52,-122.68],["San Diego",32.72,-117.16],["San Francisco",37.77,-122.42],["Seattle",47.61,-122.33],["Washington DC",38.91,-77.04],["Montreal",45.5,-73.57],["Toronto",43.65,-79.38],["Vancouver",49.28,-123.12],["Mexico City",19.43,-99.13],["Amsterdam",52.37,4.9],["Berlin",52.52,13.4],["Dublin",53.35,-6.26],["London",51.51,-0.13],["Madrid",40.42,-3.7],["Paris",48.86,2.35],["Rome",41.9,12.5],["Stockholm",59.33,18.07],["Zurich",47.37,8.54],["Dubai",25.2,55.27],["Hong Kong",22.32,114.17],["Singapore",1.35,103.82],["Tokyo",35.68,139.69],["Sydney",-33.87,151.21],["Melbourne",-37.81,144.96],["Auckland",-36.85,174.76],["Cape Town",-33.92,18.42],["São Paulo",-23.55,-46.63]];
+function cityOf(p){for(var i=0;i<CITIES.length;i++)if(CITIES[i][0]===p.city)return CITIES[i];return null}
+function miles(a,b){var r=Math.PI/180,x=Math.sin((b[1]-a[1])*r/2),y=Math.sin((b[2]-a[2])*r/2),q=x*x+Math.cos(a[1]*r)*Math.cos(b[1]*r)*y*y;return 7918*Math.asin(Math.sqrt(q))}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+// World map with one curved route per stork, cropped to where the flights are.
+function flightMap(ps,today){
+  var fl=[];ps.forEach(function(p){var c=cityOf(p);if(!c)return;var s=p.born?null:standing(p.due,today);fl.push({p:p,c:c,t:p.born?1:Math.max(.03,Math.min(1,s.g/280))})});
+  if(!fl.length)return h("p",{"class":"dim small"},"Add a home city on anyone's page and her stork gets a real route on the map.");
+  var phone=window.innerWidth<600, hx=HQ[2]*2, hy=-HQ[1]*2;
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9, grow=function(x,y){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)};
+  fl.forEach(function(f,i){
+    f.x=f.c[2]*2;f.y=-f.c[1]*2;f.cx=(hx+f.x)/2;f.cy=Math.min(hy,f.y)-(17+i*26);
+    var t=f.t;f.ax=hx+(f.cx-hx)*t;f.ay=hy+(f.cy-hy)*t;var bx=f.cx+(f.x-f.cx)*t,by=f.cy+(f.y-f.cy)*t;f.px=f.ax+(bx-f.ax)*t;f.py=f.ay+(by-f.ay)*t;
+    grow(f.x,f.y);grow(f.px,f.py);
+  });
+  if(!phone)grow(hx,hy);
+  var k=phone?1.9:1, span=Math.max(x1-x0,60);
+  x0-=span*(phone?.2:.09);x1+=span*(phone?.2:.13);y0-=span*.12;y1+=span*.1;
+  var w=x1-x0,ht=y1-y0,minH=w/(phone?1.6:2.2);if(ht<minH){y0-=(minH-ht)*.5;y1+=(minH-ht)*.5;ht=minH}
+  if(y0<-166){y1+=-166-y0;y0=-166}
+  var u=w/100*k, g="", boxes=[], seen={}, hqIn=hx<x1-u*2;
+  // label placer: first candidate spot that stays on the map and clear of everything placed so far
+  function hit(b){if(b[0]<x0||b[2]>x1||b[1]<y0||b[3]>y1)return true;for(var i=0;i<boxes.length;i++){var c=boxes[i];if(b[0]<c[2]&&b[2]>c[0]&&b[1]<c[3]&&b[3]>c[1])return true}return false}
+  function place(txt,size,x,y,r,attrs){
+    var tw=txt.length*size*.58, th=size, c=[[x-r-tw,y-th/2],[x+r,y-th/2],[x-tw/2,y+r],[x-tw/2,y-r-th],[x-r-tw,y+r*.6],[x+r,y+r*.6],[x-r-tw,y-r*.6-th],[x+r,y-r*.6-th]], pick=c[0];
+    for(var i=0;i<c.length;i++){if(!hit([c[i][0],c[i][1],c[i][0]+tw,c[i][1]+th])){pick=c[i];break}}
+    boxes.push([pick[0],pick[1],pick[0]+tw,pick[1]+th]);
+    return '<text x="'+pick[0]+'" y="'+(pick[1]+th*.82)+'" font-size="'+size+'" '+attrs+">"+esc(txt)+"</text>";
+  }
+  for(var lon=-180;lon<=180;lon+=20)g+="M"+lon*2+" -180V180";
+  for(var lat=-80;lat<=80;lat+=20)g+="M-360 "+lat*2+"H360";
+  var out='<svg viewBox="'+x0+" "+y0+" "+w+" "+ht+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Map of stork flights from Stork HQ to each home city"><path d="'+g+'" fill="none" stroke="rgba(111,211,164,.12)" stroke-width="'+u*.15+'"/><path d="'+LAND+'" fill="rgba(111,211,164,.16)" stroke="rgba(111,211,164,.55)" stroke-width="'+u*.2+'" stroke-linejoin="round"/>';
+  var birds="", labels="";
+  fl.forEach(function(f){
+    boxes.push([f.px-u*3,f.py-u*2,f.px+u*3,f.py+u*2]);
+    if(!seen[f.c[0]]){seen[f.c[0]]=[f.x,f.y];boxes.push([f.x-u,f.y-u,f.x+u,f.y+u])}
+  });
+  if(hqIn)boxes.push([hx-u*1.2,hy-u*1.2,hx+u*1.2,hy+u*1.2]);
+  fl.forEach(function(f){
+    var west=f.x<hx;
+    out+='<path d="M'+hx+" "+hy+"Q"+f.cx+" "+f.cy+" "+f.x+" "+f.y+'" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="'+u*.3+'" stroke-dasharray="'+u+" "+u+'"/>';
+    out+='<path d="M'+hx+" "+hy+"Q"+f.ax+" "+f.ay+" "+f.px+" "+f.py+'" fill="none" stroke="#FF8A4C" stroke-width="'+u*.45+'" stroke-linecap="round"/>';
+    birds+='<a href="#baby-'+esc(f.p.id)+'"><rect x="'+(f.px-u*3.5)+'" y="'+(f.py-u*3.5)+'" width="'+u*7+'" height="'+u*7+'" fill="transparent"/><svg x="'+(f.px-u*3)+'" y="'+(f.py-u*1.9)+'" width="'+u*6+'" height="'+u*3.86+'" viewBox="0 0 56 36"><g'+(west?' transform="translate(56,0) scale(-1,1)"':"")+">"+STORK.replace(/^<svg[^>]*>|<\/svg>$/g,"")+"</g></svg>"+
+      place(f.p.name,u*2.1,f.px,f.py,u*3.4,'font-weight="700" fill="#F3EEFF" stroke="#1B1440" stroke-width="'+u*.5+'" paint-order="stroke"')+"</a>";
+  });
+  Object.keys(seen).forEach(function(n){var c=seen[n];
+    out+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+u*.8+'" fill="#6FD3A4"/>';
+    labels+=place(n,u*1.9,c[0],c[1],u*1.3,'fill="#CFC8E8" stroke="#1B1440" stroke-width="'+u*.4+'" paint-order="stroke"')});
+  if(hqIn){out+='<circle cx="'+hx+'" cy="'+hy+'" r="'+u*1.1+'" fill="#FF8A4C"/>';labels+=place(HQ[0],u*1.9,hx,hy,u*1.6,'fill="#FFAB7A"')}
+  out+=labels+birds+"</svg>";
+  var d=h("div",{"class":"map"});d.innerHTML=out;
+  return hqIn?d:h("div",{"class":"mapwrap"},d,h("p",{"class":"dim small"},"Every stork took off from Stork HQ in Alsace, France, off the right edge of the map."));
+}
+// Stork Radar: every pregnancy is a flight. Live counters tick once a second.
+var tickers=[];
+var RANKS=[[0,"Rookie spotter"],[20,"Ground crew"],[50,"Co-pilot"],[100,"Wing commander"],[200,"Head stork"]];
+var STAMPS=[[4,"Takeoff"],[6,"Heartbeat on radar"],[10,"Officially a fetus"],[14,"Second trimester"],[20,"Halfway"],[24,"Can hear you"],[28,"Third trimester"],[37,"Early term"],[39,"Full term"],[40,"Landing day"]];
+function num(n){return Math.floor(n).toLocaleString()}
+function flightCode(p){var a=((p.baby||p.name||"BBY").replace(/[^A-Za-z]/g,"")+"XXX").slice(0,3).toUpperCase(), d=fromISO(p.due);return a+"-"+(d?(d.getMonth()+1)*100+d.getDate():"TBD")}
+function beats(p,now){var d=fromISO(p.due);if(!d)return 0;var start=addDays(d,-238).getTime(), end=p.born?Math.min(now,fromISO(p.born).getTime()):now;return Math.max(0,(end-start)/1000*145/60)}
+function eta(p,now){var ms=fromISO(p.due).getTime()-now;if(ms<=0)return "Any moment now";var m=Math.floor(ms/60000),d=Math.floor(m/1440),hr=Math.floor(m%1440/60);return d>0?plural(d,"day")+(d<14&&hr?", "+plural(hr,"hour"):""):hr>0?plural(hr,"hour"):plural(Math.max(1,m%60),"minute")}
+function names(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+function inDays(k){return k===0?"Today":k===1?"Tomorrow":"In "+k+" days"}
+function points(){var n=0;state.people.forEach(function(p){n+=(p.done||[]).length*10});return n}
+function rank(n){var r=RANKS[0][1];RANKS.forEach(function(x){if(n>=x[0])r=x[1]});return r}
+function live(el,fn){tickers.push(function(){el.textContent=fn(Date.now())});el.textContent=fn(Date.now());return el}
+function lane(p,today){
+  var s=p.born?null:standing(p.due,today), pct=p.born?100:Math.max(2,Math.min(100,s.g/280*100));
+  var c=cityOf(p), tot=c?miles(HQ,c):0;
+  var bird=h("span",{"class":"bird","aria-hidden":"true",style:"left:"+pct+"%"});bird.innerHTML=STORK;
+  var st=p.born?"Landed":s.toGo<0?"Holding pattern":s.wk>=37?"Final approach":s.wk>=28?"Beginning descent":s.wk>=14?"Cruising altitude":"Climbing";
+  return h("a",{"class":"lane",href:"#baby-"+p.id,onclick:function(e){e.preventDefault();go(p.id)}},
+    h("div",{"class":"row split"},
+      h("div",null,h("b",{"class":"code"},flightCode(p))," ",h("span",null,p.name+(p.baby?" · carrying "+p.baby.split(" ")[0]:""))),
+      h("span",{"class":"st"},st+(s?" · "+Math.round(s.g/280*100)+"%":""))),
+    h("div",{"class":"track"},[14,28,37].map(function(w){return h("i",{style:"left:"+(w/40*100)+"%"})}),bird,h("span",{"class":"home","aria-hidden":"true"},"🏠")),
+    h("div",{"class":"row split stats"},
+      h("span",null,p.born?"":"Lands in ",p.born?h("b",null,"Delivered "+fmt(fromISO(p.born))):live(h("b",null),function(n){return eta(p,n)})),
+      c?h("span",null,h("b",null,num(tot*pct/100))," of "+num(tot)+" mi to "+c[0]):null,
+      s?h("span",null,h("b",null,"Week "+s.wk),s.d?" + "+plural(s.d,"day"):""):null));
+}
+// One sentence that changes daily: what happens today, or the next thing coming.
+function todayLine(today){
+  var now=[], soon=null;
+  function later(k,who,one,many){if(k<=0)return;if(!soon||k<soon.k)soon={k:k,g:[]};if(k!==soon.k)return;
+    for(var i=0;i<soon.g.length;i++)if(soon.g[i].one===one){soon.g[i].who.push(who);return}
+    soon.g.push({who:[who],one:one,many:many})}
+  sorted().forEach(function(p){
+    if(p.born){var a=diff(today,fromISO(p.born));
+      if(a===0)now.push(kid(p)+" has landed. Welcome to the world!");
+      else if(a>0&&a%7===0&&a<=84)now.push(kid(p)+" is "+plural(a/7,"week")+" old today.");
+      return}
+    var s=standing(p.due,today);if(!s)return;
+    var lab=null;MILES.forEach(function(m){if(m[0]===s.g)lab=m[1]});
+    if(s.g===280)now.push(p.name+" is due today.");
+    else if(s.d===0&&s.g>=21&&s.g<280){var z=sizeFor(s.wk);now.push(p.name+" hits week "+s.wk+(lab?", "+lab.charAt(0).toLowerCase()+lab.slice(1):"")+". Baby is the size of "+z[1]+".")}
+    else if(lab)now.push(p.name+": "+lab.charAt(0).toLowerCase()+lab.slice(1)+" today.");
+    if(s.g<280)later(s.d===0?7:7-s.d,p.name,"changes size","change size");
+    if(s.toGo>0)later(s.toGo,p.name,"is due","are due");
+  });
+  state.people.forEach(function(p){keyDates(p).forEach(function(kd){var k=diff(fromISO(kd[1]),today);
+    if(k===0)now.push(p.name+"'s "+kd[0]+" is today.");else later(k,p.name+"'s "+kd[0],"","")})});
+  var next=soon?(soon.k===1?"Tomorrow: ":"Next, "+fmtShort(addDays(today,soon.k))+": ")+soon.g.map(function(x){return (names(x.who)+" "+(x.who.length>1?x.many:x.one)).trim()}).join("; ")+".":"";
+  if(!now.length&&!next)return null;
+  return h("section",{"class":"today"},h("small",null,"Today · "+fmtShort(today)),
+    h("p",null,now.length?now.join(" "):"A quiet day in the sky."),
+    next?h("p",{"class":"nx"},next):null);
+}
+// A short update to paste into a text.
+function shareText(p,today){
+  if(p.born)return kid(p)+" has landed! Born "+fmt(fromISO(p.born))+(p.bweight?", "+p.bweight:"")+". "+p.name+"'s stork made it home.";
+  var s=standing(p.due,today), z=sizeFor(s.wk);
+  return p.name+" is "+s.wk+" weeks"+(s.d?" and "+plural(s.d,"day"):"")+(z?": "+(p.baby?"baby "+kid(p):"baby")+" is the size of "+z[1]+" (about "+z[3]+(z[4]?", "+z[4]:"")+")":"")+". "+(s.toGo>0?toGoText(s)+" to go, due "+dueLabel(p,s)+".":s.toGo===0?"Due today!":"Past the due date, any moment now.");
+}
+function shareBtn(p,today){
+  var out=h("textarea",{"class":"shareout",readonly:true,"aria-label":"Update to share",hidden:true}), msg=h("span",{"class":"hint",role:"status"},"");
+  var b=h("button",{type:"button",onclick:function(){var t=shareText(p,today);
+    function show(){out.hidden=false;out.value=t;out.select();msg.textContent="Copy the text from the box."}
+    try{navigator.clipboard.writeText(t).then(function(){msg.textContent="Copied. Paste it into a text."},show)}catch(e){show()}}},"Copy an update to share");
+  return h("div",{"class":"share"},h("div",{"class":"row"},b,msg),out);
+}
+// When the stork lands: date, name and weight in one small form.
+var arriving={};
+function arriveForm(p,today){
+  var fD=h("input",{id:"ar-d",type:"date",value:toISO(today)}), fN=h("input",{id:"ar-n",type:"text",value:p.baby||"",placeholder:"Baby's name",autocomplete:"off"}), fW=h("input",{id:"ar-w",type:"text",placeholder:"e.g. 7 lb 4 oz",autocomplete:"off"});
+  return h("form",{"class":"arrive",onsubmit:function(e){e.preventDefault();if(!fD.value){fD.focus();return}
+      p.born=fD.value;if(fN.value.trim())p.baby=fN.value.trim();if(fW.value.trim())p.bweight=fW.value.trim();delete arriving[p.id];save()}},
+    h("div",{"class":"seclabel"},"Landing report"),
+    h("div",{"class":"two"},h("label",null,"Born on",fD),h("label",null,"Birth weight",fW)),
+    h("label",null,"Baby's name",fN),
+    h("div",{"class":"row"},h("button",{type:"submit","class":"primary"},"Confirm landing"),h("button",{type:"button",onclick:function(){delete arriving[p.id];render()}},"Cancel")));
+}
+function confetti(){var c=h("div",{"class":"confetti","aria-hidden":"true"});for(var i=0;i<18;i++){var s=h("i");s.style.left=(4+i*5.3)+"%";s.style.animationDelay=(i%6*0.35)+"s";s.style.background=["#FF8A4C","#6FE3B0","#FFD76A","#B79CFF"][i%4];c.appendChild(s)}return c}
+function stat(label,valueEl,sub){return h("div",{"class":"stat"},h("small",null,label),valueEl,sub?h("span",null,sub):null)}
+function radar(today){
+  var ps=sorted().filter(function(p){return p.born||standing(p.due,today)});
+  if(!ps.length)return h("p",{"class":"muted"},"Add a due date to anyone on the Flights tab and the stork takes off.");
+  var air=ps.filter(function(p){return !p.born}), nextP=air.filter(function(p){return fromISO(p.due).getTime()>Date.now()})[0];
+  var pts=points(), nextR=null;RANKS.forEach(function(x){if(!nextR&&x[0]>pts)nextR=x});
+  // soonest week switch and soonest milestone across everyone still in the air
+  var sw=null, ms=null;
+  air.forEach(function(p){var s=standing(p.due,today);if(!s||s.g>=287)return;
+    var k=s.d===0&&s.g>=21?0:7-s.d, wk=Math.floor((s.g+k)/7);
+    if(wk>=3&&wk<=41){if(!sw||k<sw.k||(k===sw.k&&wk>sw.wk))sw={k:k,wk:wk,who:[p.name],z:sizeFor(wk)};else if(k===sw.k&&wk===sw.wk)sw.who.push(p.name)}
+    for(var i=0;i<MILES.length-1;i++){var mk=MILES[i][0]-s.g;if(mk>=0){if(!ms||mk<ms.k)ms={k:mk,label:MILES[i][1],who:[p.name]};else if(mk===ms.k&&ms.label===MILES[i][1])ms.who.push(p.name);break}}
+  });
+  state.people.forEach(function(p){keyDates(p).forEach(function(kd){var k=diff(fromISO(kd[1]),today);
+    if(k>=0&&(!ms||k<ms.k))ms={k:k,label:kd[0],who:[p.name]}})});
+  return h("section",{"class":"radar"},
+    todayLine(today),
+    h("div",{"class":"stats3"},
+      nextP?stat("Next landing",live(h("b",null),function(n){return eta(nextP,n)}),nextP.name+(nextP.city?" in "+nextP.city:"")+" · due "+dueLabel(nextP,standing(nextP.due,today))):stat("Next landing",h("b",null,"Any moment"),"Everyone is at or past the due date"),
+      sw?stat("Next size change",h("b",null,inDays(sw.k)),names(sw.who)+(sw.k===0?(sw.who.length>1?" hit":" hit"):(sw.who.length>1?" reach":" reaches"))+" week "+sw.wk+(sw.z?": "+sw.z[1]:"")):null,
+      ms?stat("Next milestone",h("b",null,ms.k<2?inDays(ms.k):fmtShort(addDays(today,ms.k))),names(ms.who)+": "+ms.label.charAt(0).toLowerCase()+ms.label.slice(1)+(ms.k>1?", in "+plural(ms.k,"day"):"")):null),
+    flightMap(ps,today),
+    glance(today,false),
+    h("div",{"class":"board"},h("h2",null,"Arrivals board"),state.hidePoints?null:h("span",{"class":"rank"},"Your rank: ",h("b",null,rank(pts))," · "+pts+" pts")),
+    h("div",{"class":"lanes"},ps.map(function(p){return lane(p,today)})),
+    state.hidePoints?null:h("p",{"class":"dim small"},"Tick off a nice thing to do on the This week tab to earn 10 points."+(nextR?" "+(nextR[0]-pts)+" more to reach "+nextR[1]+".":" Top of the flock.")+""));
+}
+function flightLog(s){
+  var got=0;STAMPS.forEach(function(x){if(s.wk>=x[0])got++});
+  return h("div",{"class":"note"},h("small",null,"Flight log · "+got+" of "+STAMPS.length+" stamps"),
+    h("div",{"class":"stamps"},STAMPS.map(function(x){var on=s.wk>=x[0];return h("span",{"class":"stamp"+(on?" on":""),title:"Week "+x[0]},(on?"✓ ":"")+x[1]+(on?"":" · wk "+x[0]))})));
+}
+function logo(){var s=h("span",{"class":"logo",role:"img","aria-label":"Stork Radar logo"});s.innerHTML=LOGO;return s}
+function newDraft(){var n={id:"new-"+Date.now()};drafts[n.id]=n;editing[n.id]=true;go(n.id)}
+// First run: one small form and the first stork takes off.
+function welcome(today){
+  var fName=h("input",{id:"w-name",type:"text",required:true,autocomplete:"off",placeholder:"Her name, or yours"});
+  var fDue=h("input",{id:"w-due",type:"date"});
+  var fWk=h("input",{id:"w-wk",type:"number",min:"1",max:"42",inputmode:"numeric",placeholder:"e.g. 18"});
+  var fCity=h("select",{id:"w-city"},[h("option",{value:""},"Skip the map for now")].concat(CITIES.map(function(c){return c[0]}).sort().map(function(n){return h("option",{value:n},n)})));
+  var err=h("p",{"class":"late",role:"alert"},"");
+  var bird=h("div",{"class":"herobird","aria-hidden":"true"});bird.innerHTML=STORK;
+  return h("section",{"class":"welcome"},bird,
+    h("h2",null,"Who is the stork flying to?"),
+    h("p",{"class":"muted"},"Enter a due date and track the flight live: where the stork is, how big the baby is this week, and the countdown to landing."),
+    h("form",{"class":"card",onsubmit:function(e){
+        e.preventDefault();
+        var name=fName.value.trim(), wk=parseInt(fWk.value,10), due=fDue.value||(wk>=1&&wk<=42?toISO(addDays(today,280-wk*7)):"");
+        if(!name){fName.focus();return}
+        if(!due){err.textContent="Add a due date, or how many weeks along she is today.";fDue.focus();return}
+        var p={id:"p"+Date.now(),name:name,rel:"",due:due,sex:"",baby:"",notes:""};if(fCity.value)p.city=fCity.value;
+        state.people.push(p);tab="radar";save();
+      }},
+      h("label",null,"Who is expecting",fName),
+      h("div",{"class":"two"},h("label",null,"Due date",fDue),h("label",null,"Or weeks along today",fWk)),
+      h("label",null,"Where the stork lands",fCity),
+      err,
+      h("div",null,h("button",{type:"submit","class":"primary"},"Start tracking"))),
+    h("p",{"class":"dim small"},"You can add more people, the baby's name and other details afterwards."));
+}
+// Backup for people whose flights live in this browser only.
+function backup(){
+  var box=h("input",{id:"restore-code",type:"text",placeholder:"Paste a backup code",autocomplete:"off","aria-label":"Backup code"}), msg=h("span",{"class":"hint",role:"status"},"");
+  var code=function(){return btoa(unescape(encodeURIComponent(JSON.stringify({people:state.people,mode:state.mode,units:state.units,hidePoints:state.hidePoints,theme:state.theme}))))};
+  var copy=h("button",{type:"button","class":"small",onclick:function(){var c=code();
+    try{navigator.clipboard.writeText(c).then(function(){msg.textContent="Backup code copied. Keep it somewhere safe."},function(){box.value=c;box.select();msg.textContent="Copy the code from the box."})}catch(e){box.value=c;box.select();msg.textContent="Copy the code from the box."}}},"Copy backup code");
+  var load=h("button",{type:"button","class":"small",onclick:function(){
+    try{var d=JSON.parse(decodeURIComponent(escape(atob(box.value.trim()))));if(!d||!Array.isArray(d.people))throw 0;state.people=d.people;state.mode=d.mode;state.units=d.units;state.theme=d.theme;if(d.hidePoints)state.hidePoints=true;else delete state.hidePoints;box.value="";save()}catch(e){msg.textContent="That code did not work. Paste the whole thing."}}},"Restore");
+  return h("div",{"class":"backup"},h("p",{"class":"dim small"},"Your flights are saved in this browser only. Copy a backup code to move them to another device or keep them safe."),
+    h("div",{"class":"row"},copy,box,load),msg);
+}
+function seg(label,opts,cur,set){
+  return h("div",{"class":"pref"},h("div",{"class":"seclabel"},label),h("div",{"class":"modes",role:"group","aria-label":label},opts.map(function(o){
+    return h("button",{type:"button","class":o[0]===cur?"on":null,"aria-pressed":o[0]===cur?"true":"false",onclick:function(){if(o[0]!==cur){set(o[0]);save()}}},o[1])})));
+}
+function prefs(){
+  return h("section",{"class":"card prefs"},h("h2",null,"Settings"),
+    seg("Measurements",[["us","Inches and pounds"],["metric","Centimetres and grams"]],metric()?"metric":"us",function(v){state.units=v}),
+    seg("Show sizes as",MODES.map(function(x,i){return [x[0],MODE_EMOJI[i]+" "+x[1]]}),MODES[modeIx()][0],function(v){state.mode=v}),
+    seg("Appearance",[["system","Match phone"],["light","Bright"],["dark","Dark"]],state.theme||"system",function(v){if(v==="system")delete state.theme;else state.theme=v}),
+    seg("Points and rank",[["on","Show"],["off","Hide"]],state.hidePoints?"off":"on",function(v){if(v==="off")state.hidePoints=true;else delete state.hidePoints}),
+    h("div",null,h("button",{type:"button",onclick:function(){goTab("radar")}},"Done")));
+}
+var lastDay="";
+function applyTheme(){var t=state.theme||"system";if(t==="system"){var mq=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)");t=mq&&mq.matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}
+try{window.matchMedia("(prefers-color-scheme: light)").addEventListener("change",applyTheme)}catch(e){}
+function render(){
+  tickers=[];applyTheme();
+  var today=day(new Date());lastDay=toISO(today);
+  var app=document.getElementById("app"), p=current?find(current):null, kids, empty=!state.people.length;
+  var bar0=h("header",{"class":"top"},
+    h("a",{"class":"brand",href:"#",onclick:function(e){e.preventDefault();goTab("radar")}},logo(),h("div",null,h("h1",null,"Stork Radar"),h("span",{"class":"livedot"},"LIVE TRACKING"))),
+    empty?null:h("nav",{"class":"tabs","aria-label":"Sections"},TABS.map(function(x){
+      return h("a",{href:x[2]||"#","class":!p&&tab===x[0]?"on":null,"aria-current":!p&&tab===x[0]?"page":null,onclick:function(e){e.preventDefault();goTab(x[0])}},h("i",{"aria-hidden":"true"},x[3]),h("span",null,x[1]))})),
+    empty?null:h("div",{"class":"acts"},h("button",{type:"button","class":"gear"+(tab==="prefs"&&!p?" on":""),"aria-label":"Settings",onclick:function(){goTab("prefs")}},"⚙"),
+      h("button",{type:"button","class":"primary add","aria-label":"Track a stork",onclick:newDraft},"+",h("span",{"class":"lbl"}," Track a stork"))));
+  if(p){
+    kids=[bar0,h("div",{"class":"detail"},
+      h("a",{"class":"back",href:"#",onclick:function(e){e.preventDefault();if(drafts[p.id]){delete drafts[p.id];delete editing[p.id]}go(null)}},"← Back"),
+      detail(p,today),
+      h("p",{"class":"status",role:"status"},status),
+      h("p",{"class":"foot"},"Sizes and weights are averages, and healthy babies vary a lot. The notes describe what is typical, so her experience may differ. This is for fun, not medical advice."))];
+  }else if(empty){
+    current=null;
+    kids=[bar0,welcome(today),h("p",{"class":"status",role:"status"},status),state.shared?backup():null];
+  }else{
+    current=null;
+    var body;
+    if(tab==="week")body=[
+      h("div",{"class":"weekhead"},h("div",null,h("h2",null,"This week"),h("p",{"class":"muted"},"Every baby as a food, an animal and a sweet treat. Tap a row for the full profile.")),modeSwitch()),
+      glance(today,true),
+      comingUp(today),nudges(today),aisle(today)];
+    else if(tab==="flights")body=[
+      h("div",{"class":"weekhead"},h("div",null,h("h2",null,"Flights"),h("p",{"class":"muted"},summary(today))),h("button",{type:"button",onclick:newDraft},"+ Track a stork")),
+      h("section",{"class":"tiles"},sorted().map(function(x){return tile(x,today)}))];
+    else if(tab==="prefs")body=[prefs()];
+    else body=[radar(today)];
+    kids=[bar0,h("p",{"class":"status",role:"status"},status)].concat(body,[
+      state.shared?backup():null,
+      h("p",{"class":"foot"},"Weeks are counted the way doctors count them: 40 weeks back from the due date. Foods, animals and sweet treats follow the Pregnancy+ lists week for week; the pictures are emoji stand-ins. For fun, not medical advice. Today is "+fmt(today)+".")]);
+  }
+  app.replaceChildren.apply(app,kids.filter(Boolean));
+}
+readHash();
+render();
+window.addEventListener("hashchange",function(){var c=current,t=tab;readHash();if(c!==current||t!==tab)render()});
+setInterval(function(){for(var i=0;i<tickers.length;i++)tickers[i]()},1000);
+setInterval(function(){if(toISO(day(new Date()))!==lastDay&&!Object.keys(editing).length&&!document.querySelector("#app input:focus"))render()},60000);
+})();
+</script><script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script></body></html>
