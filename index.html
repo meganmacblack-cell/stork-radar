@@ -260,7 +260,7 @@ input,select,textarea{font-size:16px}
 button,.tabs a,select,input{min-height:44px}
 button.small{min-height:40px;padding:8px 14px}
 @media (max-width:640px){
-  #app{padding:10px 14px calc(96px + env(safe-area-inset-bottom));gap:16px}
+  #app{padding:calc(10px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));gap:16px}
   .top{flex-wrap:nowrap;gap:10px}
   .top .logo{width:42px;height:42px}
   .top h1{font-size:24px}
@@ -912,7 +912,7 @@ function flightMap(ps,today){
   if(hqIn){out+='<circle cx="'+hx+'" cy="'+hy+'" r="'+u*1.1+'" fill="#FF8A4C"/>';labels+=place(HQ[0],u*1.9,hx,hy,u*1.6,'fill="#FFAB7A"')}
   out+=labels+birds+"</svg>";
   var d=h("div",{"class":"map"});d.innerHTML=out;
-  return hqIn?d:h("div",{"class":"mapwrap"},d,h("p",{"class":"dim small"},"Every stork took off from Stork HQ in Alsace, France, off the right edge of the map."));
+  return h("div",{"class":"mapwrap"},d,h("p",{"class":"dim small"},"Why Alsace? It is stork country: the white stork is the emblem of this corner of France, and local legend says storks fetch babies from a well."+(hqIn?"":" Stork HQ is off the right edge of the map.")));
 }
 // Stork Radar: every pregnancy is a flight. Live counters tick once a second.
 var tickers=[];
